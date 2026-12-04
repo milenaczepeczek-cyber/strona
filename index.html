@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TEDxBramaTargowa | 12 czerwca 2026 • Gdańsk</title>
+  <meta
+    name="description"
+    content="TEDxBramaTargowa – niezależne wydarzenie na licencji TED w sercu Gdańska. Zarezerwuj datę: 12 czerwca 2026. Idee warte rozpowszechniania."
+  />
+  <meta name="theme-color" content="#000000" />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Favicon SVG (TEDx X motif) -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23000000'/%3E%3Cpath d='M14 14h11l7 11 7-11h11L37.5 32 50 50H39l-7-11-7 11H14l12.5-18L14 14z' fill='%23EB0028'/%3E%3C/svg%3E"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Skip link for keyboard accessibility -->
+  <a href="#main-content" class="skip-link" data-i18n="a11y.skip">Przejdź do treści głównej</a>
+
+  <!-- ==================== NAWIGACJA (NAVBAR) ==================== -->
+  <header class="site-header" id="top">
+    <div class="container nav-container">
+      <a href="#hero" class="brand-logo" aria-label="TEDxBramaTargowa — Strona główna">
+        <span class="brand-ted">TED<span class="brand-x">x</span></span><span class="brand-name">BramaTargowa</span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Nawigacja główna">
+        <ul class="nav-list">
+          <li><a href="#hero" class="nav-link" data-i18n="nav.home">Start</a></li>
+          <li><a href="#about" class="nav-link" data-i18n="nav.about">O wydarzeniu</a></li>
+          <!-- Miejsce na przyszłe linki: Prelegenci (#speakers), Harmonogram (#schedule), Bilety (#tickets) -->
+          <li><a href="#get-involved" class="nav-link" data-i18n="nav.involved">Dołącz</a></li>
+          <li><a href="#contact-box" class="nav-link" data-i18n="nav.contact">Kontakt</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button
+          type="button"
+          class="lang-toggle"
+          id="lang-toggle"
+          aria-label="Przełącz język na angielski / Switch language to English"
+        >
+          <span class="lang-option active" data-lang-indicator="pl">PL</span>
+          <span class="lang-divider" aria-hidden="true">/</span>
+          <span class="lang-option" data-lang-indicator="en">EN</span>
+        </button>
+
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobile-menu-btn"
+          aria-expanded="false"
+          aria-controls="main-nav"
+          aria-label="Otwórz menu nawigacji"
+          data-i18n-aria="nav.menuAria"
+        >
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ==================== SEKCJA GŁÓWNA (HERO) ==================== -->
+    <section class="hero-section" id="hero">
+      <!-- Charakterystyczny duży czerwony znak X jako motyw przewodni w tle -->
+      <div class="hero-bg-art" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <div class="hero-grid-overlay"></div>
+        <svg
+          class="giant-x-svg"
+          viewBox="0 0 600 600"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <!-- Cień / warstwa architektoniczna -->
+          <path
+            d="M88 70H216L300 206L384 70H512L364 300L518 530H390L300 390L210 530H82L236 300L88 70Z"
+            stroke="#EB0028"
+            stroke-opacity="0.22"
+            stroke-width="2"
+            transform="translate(22, 22)"
+          />
+          <!-- Główny czerwony znak X TEDx -->
+          <path
+            class="x-main-shape"
+            d="M88 70H216L300 206L384 70H512L364 300L518 530H390L300 390L210 530H82L236 300L88 70Z"
+            fill="url(#tedxGradient)"
+          />
+          <defs>
+            <linearGradient id="tedxGradient" x1="82" y1="70" x2="518" y2="530" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#EB0028" />
+              <stop offset="65%" stop-color="#EB0028" stop-opacity="0.88" />
+              <stop offset="100%" stop-color="#8A0018" stop-opacity="0.45" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <div class="container hero-container">
+        <div class="hero-content">
+          <div class="hero-eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span data-i18n="hero.badge">WKRÓTCE • SAVE THE DATE • GDAŃSK</span>
+          </div>
+
+          <h1 class="hero-title" aria-label="TEDxBramaTargowa">
+            <span class="brand-ted">TED<span class="brand-x">x</span></span><span class="brand-name">BramaTargowa</span>
+          </h1>
+
+          <p class="hero-subtitle" data-i18n="hero.subtitle">Idee warte rozpowszechniania</p>
+
+          <p class="hero-lead" data-i18n="hero.lead">
+            Spotkanie odważnych myśli, nauki, kultury i innowacji w historycznym sercu Gdańska.
+            Przygotowujemy przestrzeń dla rozmów, które inspirują do działania.
+          </p>
+
+          <!-- Wyeksponowana data i lokalizacja -->
+          <div class="event-meta-bar">
+            <div class="meta-item meta-date">
+              <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <div>
+                <span class="meta-label" data-i18n="hero.dateLabel">Data wydarzenia</span>
+                <strong class="meta-value" data-i18n="hero.dateValue">12 czerwca 2026</strong>
+              </div>
+            </div>
+
+            <div class="meta-separator" aria-hidden="true"></div>
+
+            <div class="meta-item meta-location">
+              <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <div>
+                <span class="meta-label" data-i18n="hero.locationLabel">Lokalizacja</span>
+                <strong class="meta-value" data-i18n="hero.locationValue">Gdańsk • Brama Targowa</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamiczne odliczanie (Countdown Timer) -->
+          <div class="countdown-wrapper" role="region" aria-label="Odliczanie do wydarzenia" data-i18n-aria="hero.countdownAria">
+            <div class="countdown-grid" id="countdown">
+              <div class="countdown-card">
+                <span class="countdown-value" id="cd-days">00</span>
+                <span class="countdown-label" data-i18n="countdown.days">Dni</span>
+              </div>
+              <div class="countdown-card">
+                <span class="countdown-value" id="cd-hours">00</span>
+                <span class="countdown-label" data-i18n="countdown.hours">Godziny</span>
+              </div>
+              <div class="countdown-card">
+                <span class="countdown-value" id="cd-minutes">00</span>
+                <span class="countdown-label" data-i18n="countdown.minutes">Minuty</span>
+              </div>
+              <div class="countdown-card countdown-card-accent">
+                <span class="countdown-value" id="cd-seconds">00</span>
+                <span class="countdown-label" data-i18n="countdown.seconds">Sekundy</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Przyciski CTA -->
+          <div class="hero-cta-group">
+            <a href="#contact-box" class="btn btn-primary" data-select-role="attendee">
+              <span data-i18n="hero.ctaPrimary">Zostań na bieżąco</span>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <a href="#about" class="btn btn-secondary" data-i18n="hero.ctaSecondary">
+              O wydarzeniu
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== O WYDARZENIU (ABOUT) ==================== -->
+    <section class="section about-section" id="about">
+      <div class="container">
+        <div class="about-layout">
+          <div class="about-main">
+            <span class="section-tag" data-i18n="about.tag">O WYDARZENIU</span>
+            <h2 class="section-title" data-i18n="about.title">
+              Nowy rozdział idei w sercu Gdańska
+            </h2>
+            <p class="about-text" data-i18n="about.p1">
+              Właśnie ruszają przygotowania do wyjątkowej edycji TEDxBramaTargowa w Gdańsku.
+              W bezpośrednim sąsiedztwie historycznej Bramy Targowej – miejsca, w którym od wieków
+              krzyżowały się szlaki handlowe, kultury i śmiałe wizje – tworzymy scenę dla współczesnych
+              odkrywców, twórców oraz liderów zmian.
+            </p>
+            <p class="about-text" data-i18n="about.p2">
+              W duchu globalnej misji TED „Ideas worth spreading” pracujemy nad programem pełnym
+              inspirujących wystąpień na żywo i wartościowych rozmów. Już wkrótce opublikujemy motyw
+              przewodni edycji, pierwszych prelegentów oraz otworzymy rejestrację uczestników.
+            </p>
+
+            <div class="tedx-explainer">
+              <h3 class="explainer-title">
+                <span data-i18n="about.whatIsTitle">Czym jest TEDx?</span>
+              </h3>
+              <p class="explainer-body" data-i18n="about.whatIsBody">
+                W duchu idei wartych rozpowszechniania TED stworzył program TEDx – lokalnych,
+                niezależnie organizowanych wydarzeń, które gromadzą ludzi, aby dzielić się
+                doświadczeniem w stylu konferencji TED. Symbol „x” oznacza niezależnie organizowane
+                wydarzenie TED.
+              </p>
+            </div>
+          </div>
+
+          <!-- Karty etapów (gotowe tło pod przyszły rozwój strony) -->
+          <div class="about-roadmap">
+            <div class="roadmap-card active-stage">
+              <div class="roadmap-step">01</div>
+              <div class="roadmap-info">
+                <span class="roadmap-status" data-i18n="about.stage1Status">Teraz</span>
+                <h3 data-i18n="about.stage1Title">Start działań i budowa zespołu</h3>
+                <p data-i18n="about.stage1Desc">
+                  Rozpoczęcie przygotowań w Gdańsku, otwarcie rozmów z partnerami, wolontariuszami i kandydatami na prelegentów.
+                </p>
+              </div>
+            </div>
+
+            <div class="roadmap-card">
+              <div class="roadmap-step">02</div>
+              <div class="roadmap-info">
+                <span class="roadmap-status" data-i18n="about.stage2Status">Wkrótce</span>
+                <h3 data-i18n="about.stage2Title">Ogłoszenie prelegentów i motywu</h3>
+                <p data-i18n="about.stage2Desc">
+                  Prezentacja hasła przewodniego edycji oraz sylwetek mówców, którzy wystąpią na czerwonym dywanie TEDx.
+                </p>
+              </div>
+            </div>
+
+            <div class="roadmap-card">
+              <div class="roadmap-step">03</div>
+              <div class="roadmap-info">
+                <span class="roadmap-status" data-i18n="about.stage3Status">Wiosna 2026</span>
+                <h3 data-i18n="about.stage3Title">Rejestracja i pula biletów</h3>
+                <p data-i18n="about.stage3Desc">
+                  Uruchomienie zapisów dla uczestników oraz publikacja szczegółowego harmonogramu dnia wydarzenia.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!--
+      =========================================================================
+      MIEJSCE NA KOLEJNE SEKCJE (ETAP ROZWOJU STRONY):
+      - #speakers  (Prelegenci / Speakers)
+      - #schedule  (Harmonogram / Schedule)
+      - #tickets   (Bilety i Rejestracja / Tickets)
+      - #partners  (Partnerzy / Partners)
+      =========================================================================
+    -->
+
+    <!-- ==================== DOŁĄCZ / KONTAKT (GET INVOLVED) ==================== -->
+    <section class="section involved-section" id="get-involved">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag" data-i18n="involved.tag">DOŁĄCZ DO NAS</span>
+          <h2 class="section-title" data-i18n="involved.title">Współtwórz TEDxBramaTargowa</h2>
+          <p class="section-subtitle" data-i18n="involved.subtitle">
+            Wielkie wydarzenia powstają dzięki ludziom z pasją. Szukamy głosów, które warto usłyszeć,
+            partnerów gotowych wspierać lokalną społeczność oraz zaangażowanych wolontariuszy.
+          </p>
+        </div>
+
+        <!-- Trzy ścieżki zaangażowania -->
+        <div class="roles-grid">
+          <article class="role-card">
+            <div class="role-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+              </svg>
+            </div>
+            <h3 class="role-title" data-i18n="involved.speakerTitle">Prelegenci</h3>
+            <p class="role-desc" data-i18n="involved.speakerDesc">
+              Masz przełomowy projekt, świeżą perspektywę lub historię, która potrafi zmienić sposób
+              myślenia? Zgłoś propozycję wystąpienia lub nominuj inspirującą osobę.
+            </p>
+            <a href="#contact-box" class="role-link" data-select-role="speaker">
+              <span data-i18n="involved.speakerCta">Zgłoś ideę</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </article>
+
+          <article class="role-card">
+            <div class="role-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </div>
+            <h3 class="role-title" data-i18n="involved.partnerTitle">Partnerzy</h3>
+            <p class="role-desc" data-i18n="involved.partnerDesc">
+              Połącz swoją markę z prestiżowym formatem TEDx w Gdańsku. Wspieraj rozwój nauki,
+              kultury i przedsiębiorczości jako oficjalny partner wydarzenia.
+            </p>
+            <a href="#contact-box" class="role-link" data-select-role="partner">
+              <span data-i18n="involved.partnerCta">Zostań partnerem</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </article>
+
+          <article class="role-card">
+            <div class="role-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+            </div>
+            <h3 class="role-title" data-i18n="involved.volunteerTitle">Wolontariusze</h3>
+            <p class="role-desc" data-i18n="involved.volunteerDesc">
+              Chcesz zdobyć doświadczenie przy produkcji wydarzenia od kuchni, poznać niesamowitych
+              ludzi i współtworzyć zespół organizacyjny? Czekamy na Ciebie!
+            </p>
+            <a href="#contact-box" class="role-link" data-select-role="volunteer">
+              <span data-i18n="involved.volunteerCta">Dołącz do zespołu</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </article>
+        </div>
+
+        <!-- Boks kontaktowy + formularz -->
+        <div class="contact-panel" id="contact-box">
+          <div class="contact-info">
+            <span class="section-tag" data-i18n="contact.tag">KONTAKT BEZPOŚREDNI</span>
+            <h3 class="contact-heading" data-i18n="contact.heading">Porozmawiajmy lub zostańmy w kontakcie</h3>
+            <p class="contact-desc" data-i18n="contact.desc">
+              Zostaw wiadomość przez formularz, zapisz się na powiadomienia o starcie rejestracji
+              albo napisz bezpośrednio do naszego zespołu organizacyjnego.
+            </p>
+
+            <div class="direct-email-card">
+              <span class="direct-email-label" data-i18n="contact.emailLabel">Napisz do nas bezpośrednio:</span>
+              <div class="direct-email-row">
+                <a href="mailto:kontakt@tedxbramatargowa.pl" class="direct-email-link" id="email-address">
+                  kontakt@tedxbramatargowa.pl
+                </a>
+                <button
+                  type="button"
+                  class="copy-email-btn"
+                  id="copy-email-btn"
+                  data-i18n="contact.copyBtn"
+                >
+                  Kopiuj
+                </button>
+              </div>
+            </div>
+
+            <div class="location-note">
+              <strong data-i18n="contact.cityTitle">Gdańsk, Polska</strong>
+              <span data-i18n="contact.citySub">Historyczne Główne Miasto • rejon Bramy Targowej</span>
+            </div>
+          </div>
+
+          <form class="contact-form" id="contact-form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="input-name" data-i18n="form.nameLabel">Imię i nazwisko</label>
+                <input
+                  type="text"
+                  id="input-name"
+                  name="name"
+                  required
+                  autocomplete="name"
+                  placeholder="Jan Kowalski"
+                  data-i18n-placeholder="form.namePlaceholder"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="input-email" data-i18n="form.emailLabel">Adres e-mail</label>
+                <input
+                  type="email"
+                  id="input-email"
+                  name="email"
+                  required
+                  autocomplete="email"
+                  placeholder="jan@przyklad.pl"
+                  data-i18n-placeholder="form.emailPlaceholder"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="input-topic" data-i18n="form.topicLabel">W jakiej sprawie piszesz?</label>
+              <select id="input-topic" name="topic">
+                <option value="attendee" data-i18n="form.topicAttendee">Chcę otrzymać powiadomienie o biletach (Stay tuned)</option>
+                <option value="speaker" data-i18n="form.topicSpeaker">Zgłoszenie prelegenta / propozycja idei</option>
+                <option value="partner" data-i18n="form.topicPartner">Współpraca partnerska / sponsoring</option>
+                <option value="volunteer" data-i18n="form.topicVolunteer">Wolontariat / dołączenie do zespołu</option>
+                <option value="other" data-i18n="form.topicOther">Inne pytanie</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="input-message" data-i18n="form.messageLabel">Wiadomość (opcjonalnie przy zapisie na powiadomienia)</label>
+              <textarea
+                id="input-message"
+                name="message"
+                rows="3"
+                placeholder="Opowiedz nam krótko o swoim pomyśle lub propozycji współpracy..."
+                data-i18n-placeholder="form.messagePlaceholder"
+              ></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">
+              <span data-i18n="form.submit">Wyślij zgłoszenie</span>
+            </button>
+
+            <p class="form-feedback" id="form-feedback" role="status" aria-live="polite" hidden></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== STOPKA (FOOTER) ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="#hero" class="brand-logo" aria-label="TEDxBramaTargowa">
+            <span class="brand-ted">TED<span class="brand-x">x</span></span><span class="brand-name">BramaTargowa</span>
+          </a>
+          <p class="footer-tagline" data-i18n="footer.tagline">
+            Idee warte rozpowszechniania • Gdańsk, 12 czerwca 2026
+          </p>
+        </div>
+
+        <!-- Linki do Social Mediów -->
+        <div class="footer-socials" aria-label="Media społecznościowe">
+          <a href="#top" class="social-link" aria-label="Instagram TEDxBramaTargowa (wkrótce)" title="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+          </a>
+          <a href="#top" class="social-link" aria-label="LinkedIn TEDxBramaTargowa (wkrótce)" title="LinkedIn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+              <rect x="2" y="9" width="4" height="12"></rect>
+              <circle cx="4" cy="4" r="2"></circle>
+            </svg>
+          </a>
+          <a href="#top" class="social-link" aria-label="Facebook TEDxBramaTargowa (wkrótce)" title="Facebook">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+            </svg>
+          </a>
+          <a href="#top" class="social-link" aria-label="YouTube TEDx (wkrótce)" title="YouTube">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path>
+              <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
+            </svg>
+          </a>
+          <a href="#top" class="social-link" aria-label="X / Twitter TEDxBramaTargowa (wkrótce)" title="X">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-divider"></div>
+
+      <div class="footer-bottom">
+        <!-- Wymagana klauzula licencyjna TEDx -->
+        <div class="license-block">
+          <p class="tedx-license">
+            This independent TEDx event is operated under license from TED.
+          </p>
+          <p class="tedx-license-sub" data-i18n="footer.licenseSub">
+            To niezależne wydarzenie TEDx jest organizowane na podstawie licencji udzielonej przez TED.
+          </p>
+        </div>
+
+        <p class="copyright" data-i18n="footer.copyright">
+          &copy; 2026 TEDxBramaTargowa. Wszelkie prawa zastrzeżone.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
