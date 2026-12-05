@@ -1,56 +1,66 @@
 /* ==========================================================================
-   TEDxBramaTargowa — Skrypt główny (Odliczanie, i18n PL/EN, Nawigacja, Kontakt)
+   TEDxBramaTargowa — Skrypt główny (SPA Router, Odliczanie, Bilet CTA, TRANS PL/EN)
    ========================================================================== */
 
 (() => {
   'use strict';
 
   /* ------------------------------------------------------------------------
-     1. KONFIGURACJA WYDARZENIA
+     1. KONFIGURACJA WYDARZENIA (EVENT_CONFIG)
      ------------------------------------------------------------------------ */
   const EVENT_CONFIG = {
     // Docelowa data wydarzenia: 12 czerwca 2026, godz. 10:00 (CEST)
     targetDateISO: '2026-06-12T10:00:00+02:00',
-    // Gdy zegar systemowy przekroczy datę z 2026 r., licznik automatycznie
-    // odlicza do najbliższego 12 czerwca, zachowując dynamiczną pracę timera.
+
+    // Utrzymuje dynamiczne odliczanie do najbliższego 12 czerwca, jeśli data minęła w zegarze systemowym
     rollForwardIfPast: true,
+
+    // Wklej tutaj pełny link (z https://) do zewnętrznego sklepu z biletami (np. Evenea, Going, Biletomat).
+    // Dopóki wartość to '#', kliknięcie przycisku pokazuje komunikat "Sprzedaż biletów rusza wkrótce",
+    // a po wklejeniu właściwego linku otworzy sklep w nowej karcie.
+    ticketShopUrl: '#',
+
+    // Bezpośredni adres e-mail organizatorów
     contactEmail: 'kontakt@tedxbramatargowa.pl'
   };
 
   /* ------------------------------------------------------------------------
-     2. SŁOWNIK TŁUMACZEŃ (PL — domyślny / EN — angielski)
-     Łatwy do rozbudowy o kolejne klucze (np. speakers.*, schedule.*, tickets.*)
+     2. SŁOWNIK TŁUMACZEŃ (TRANS: PL i EN)
      ------------------------------------------------------------------------ */
-  const TRANSLATIONS = {
+  const TRANS = {
     pl: {
       meta: {
-        title: 'TEDxBramaTargowa | 12 czerwca 2026 • Gdańsk',
+        title: 'TEDxBramaTargowa | 12 czerwca 2026 • Elbląg',
         description:
-          'TEDxBramaTargowa – niezależne wydarzenie na licencji TED w sercu Gdańska. Zarezerwuj datę: 12 czerwca 2026. Idee warte rozpowszechniania.',
+          'TEDxBramaTargowa – niezależne wydarzenie na licencji TED w Elblągu. Zarezerwuj datę: 12 czerwca 2026.',
         toggleAria: 'Przełącz język na angielski (Switch to English)'
       },
       a11y: {
         skip: 'Przejdź do treści głównej'
       },
       nav: {
-        home: 'Start',
-        about: 'O wydarzeniu',
-        involved: 'Dołącz',
+        start: 'Start',
+        about: 'O nas',
+        city: 'Elbląg',
+        speakers: 'Prelegenci',
+        program: 'Program',
         contact: 'Kontakt',
-        menuAria: 'Otwórz lub zamknij menu nawigacji'
+        buyTicket: 'Kup Bilet',
+        menuAria: 'Otwórz lub zamknij menu mobilne'
       },
-      hero: {
-        badge: 'WKRÓTCE • SAVE THE DATE • GDAŃSK',
-        subtitle: 'Idee warte rozpowszechniania',
-        lead:
-          'Spotkanie odważnych myśli, nauki, kultury i innowacji w historycznym sercu Gdańska. Przygotowujemy przestrzeń dla rozmów, które inspirują do działania.',
-        dateLabel: 'Data wydarzenia',
+      common: {
+        comingSoon: 'Już wkrótce'
+      },
+      start: {
+        comingSoon: 'JUŻ WKRÓTCE',
+        tagline: 'Idee warte rozpowszechniania',
+        dateLabel: 'Data',
         dateValue: '12 czerwca 2026',
-        locationLabel: 'Lokalizacja',
-        locationValue: 'Gdańsk • Brama Targowa',
+        venueLabel: 'Miejsce',
+        venueValue: 'Biblioteka w Elblągu',
         countdownAria: 'Odliczanie czasu do wydarzenia TEDxBramaTargowa',
-        ctaPrimary: 'Zostań na bieżąco',
-        ctaSecondary: 'O wydarzeniu'
+        learnMore: 'Poznaj ideę',
+        gateAlt: 'Stylizowana grafika Bramy Targowej z czerwonym neonowym znakiem X'
       },
       countdown: {
         days: 'Dni',
@@ -59,112 +69,122 @@
         seconds: 'Sekundy'
       },
       about: {
-        tag: 'O WYDARZENIU',
-        title: 'Nowy rozdział idei w sercu Gdańska',
-        p1:
-          'Właśnie ruszają przygotowania do wyjątkowej edycji TEDxBramaTargowa w Gdańsku. W bezpośrednim sąsiedztwie historycznej Bramy Targowej – miejsca, w którym od wieków krzyżowały się szlaki handlowe, kultury i śmiałe wizje – tworzymy scenę dla współczesnych odkrywców, twórców oraz liderów zmian.',
-        p2:
-          'W duchu globalnej misji TED „Ideas worth spreading” pracujemy nad programem pełnym inspirujących wystąpień na żywo i wartościowych rozmów. Już wkrótce opublikujemy motyw przewodni edycji, pierwszych prelegentów oraz otworzymy rejestrację uczestników.',
-        whatIsTitle: 'Czym jest TEDx?',
-        whatIsBody:
-          'W duchu idei wartych rozpowszechniania TED stworzył program TEDx – lokalnych, niezależnie organizowanych wydarzeń, które gromadzą ludzi, aby dzielić się doświadczeniem w stylu konferencji TED. Symbol „x” oznacza niezależnie organizowane wydarzenie TED.',
-        stage1Status: 'Teraz',
-        stage1Title: 'Start działań i budowa zespołu',
-        stage1Desc:
-          'Rozpoczęcie przygotowań w Gdańsku, otwarcie rozmów z partnerami, wolontariuszami i kandydatami na prelegentów.',
-        stage2Status: 'Wkrótce',
-        stage2Title: 'Ogłoszenie prelegentów i motywu',
-        stage2Desc:
-          'Prezentacja hasła przewodniego edycji oraz sylwetek mówców, którzy wystąpią na czerwonym dywanie TEDx.',
-        stage3Status: 'Wiosna 2026',
-        stage3Title: 'Rejestracja i pula biletów',
-        stage3Desc:
-          'Uruchomienie zapisów dla uczestników oraz publikacja szczegółowego harmonogramu dnia wydarzenia.'
+        eyebrow: 'IDEA WYDARZENIA',
+        title: 'O TEDxBramaTargowa',
+        lead:
+          'TEDxBramaTargowa to niezależna inicjatywa organizowana w Elblągu na licencji TED, w duchu hasła „Ideas worth spreading”. Tworzymy kameralną przestrzeń spotkań wokół nauki, kultury i nowoczesnych idei w murach Biblioteki w Elblągu.',
+        photoHint: 'Miejsce na zdjęcie',
+        slot1Caption: 'Miejsce wydarzenia • Biblioteka w Elblągu',
+        slot2Caption: 'Zespół organizacyjny TEDxBramaTargowa',
+        slot3Caption: 'Kulisy przygotowań • Elbląg',
+        whatIsTedxTitle: 'Czym jest TEDx?',
+        whatIsTedxBody:
+          'W duchu idei wartych rozpowszechniania TED stworzył program TEDx – lokalnych, niezależnie organizowanych wydarzeń, które gromadzą ludzi, aby dzielić się doświadczeniem w stylu konferencji TED. Podczas wydarzenia TEDx połączenie nagrań TED Talks oraz wystąpień na żywo staje się impulsem do pogłębionych rozmów w lokalnej społeczności. Wydarzenie TEDxBramaTargowa jest organizowane niezależnie na podstawie bezpłatnej licencji udzielonej przez TED.',
+        tedxProgramLink: 'Poznaj oficjalny program TEDx na TED.com',
+        aboutTedTitle: 'O organizacji TED',
+        aboutTedBody:
+          'TED to organizacja non-profit poświęcona ideom wartym rozpowszechniania, najczęściej w formie krótkich, inspirujących wystąpień wygłaszanych przez czołowych myślicieli i praktyków. Wiele z tych prelekcji odbywa się podczas konferencji TED, warsztatów oraz tysięcy niezależnie organizowanych wydarzeń TEDx na całym świecie i jest udostępnianych bezpłatnie na stronie TED.com.',
+        tedMainLink: 'Odwiedź oficjalną stronę TED.com'
       },
-      involved: {
-        tag: 'DOŁĄCZ DO NAS',
-        title: 'Współtwórz TEDxBramaTargowa',
-        subtitle:
-          'Wielkie wydarzenia powstają dzięki ludziom z pasją. Szukamy głosów, które warto usłyszeć, partnerów gotowych wspierać lokalną społeczność oraz zaangażowanych wolontariuszy.',
-        speakerTitle: 'Prelegenci',
-        speakerDesc:
-          'Masz przełomowy projekt, świeżą perspektywę lub historię, która potrafi zmienić sposób myślenia? Zgłoś propozycję wystąpienia lub nominuj inspirującą osobę.',
-        speakerCta: 'Zgłoś ideę',
-        partnerTitle: 'Partnerzy',
-        partnerDesc:
-          'Połącz swoją markę z prestiżowym formatem TEDx w Gdańsku. Wspieraj rozwój nauki, kultury i przedsiębiorczości jako oficjalny partner wydarzenia.',
-        partnerCta: 'Zostań partnerem',
-        volunteerTitle: 'Wolontariusze',
-        volunteerDesc:
-          'Chcesz zdobyć doświadczenie przy produkcji wydarzenia od kuchni, poznać niesamowitych ludzi i współtworzyć zespół organizacyjny? Czekamy na Ciebie!',
-        volunteerCta: 'Dołącz do zespołu'
+      city: {
+        eyebrow: 'MIASTO GOSPODARZ • ELBLĄG',
+        title: 'Elbląg i symbolika Bramy Targowej',
+        lead:
+          'Jedno z najstarszych miast w Polsce staje się przestrzenią dla rozmów o przyszłości. Nieprzypadkowo w nazwie naszego wydarzenia znalazła się historyczna Brama Targowa.',
+        gateTitle: 'Brama Targowa — próg spotkania idei',
+        gateBody:
+          'Wzniesiona w XIV wieku gotycka Brama Targowa to najbardziej rozpoznawalny symbol Elbląga i świadek wielowiekowej historii miasta – w tym słynnej legendy o Piekarczyku. Przez stulecia stanowiła otwarty próg, przez który do miasta napływali kupcy, podróżnicy oraz nowe myśli. Dla TEDxBramaTargowa jest metaforą otwartości na dialog i przekraczania utartych schematów.',
+        elblagTitle: 'Elbląg i Biblioteka na Starym Mieście',
+        elblagBody:
+          'Założony w 1237 roku Elbląg od wieków rozwijał się dzięki hanzeatyckiej tradycji współpracy i wymiany doświadczeń. Dziś na urokliwym, odbudowanym Starym Mieście – tuż obok Bramy Targowej – w murach Biblioteki w Elblągu spotkają się prelegenci i uczestnicy gotowi dzielić się ideami wartymi rozpowszechniania.',
+        photo1Caption: 'XIV-wieczna Brama Targowa w Elblągu',
+        photo2Caption: 'Stare Miasto i Biblioteka w Elblągu'
+      },
+      speakers: {
+        title: 'Prelegenci',
+        lead: 'Sylwetki mówców tegorocznej edycji będziemy ogłaszać stopniowo.',
+        slotName: 'Ogłoszenie wkrótce',
+        slotTopic: 'Temat wystąpienia — w przygotowaniu'
+      },
+      program: {
+        title: 'Program wydarzenia',
+        lead: 'Szczegółowy harmonogram dnia 12 czerwca 2026 opublikujemy przed otwarciem rejestracji.',
+        slot1Title: 'Sesja I — Otwarcie i wystąpienia',
+        slot2Title: 'Przerwa networkingowa',
+        slot3Title: 'Sesja II — Wystąpienia i finał',
+        slotPlaceholder: 'Szczegóły bloku pojawią się wkrótce'
+      },
+      tickets: {
+        eyebrow: 'REJESTRACJA UCZESTNIKÓW',
+        title: 'Bilety na TEDxBramaTargowa',
+        desc:
+          'Liczba miejsc na wydarzeniu licencyjnym TEDx jest ograniczona. Poniżej przejdziesz bezpośrednio do oficjalnego systemu sprzedaży biletów.',
+        cta: 'Przejdź do zakupu biletu',
+        soonNotice: 'Sprzedaż biletów rusza wkrótce'
       },
       contact: {
-        tag: 'KONTAKT BEZPOŚREDNI',
-        heading: 'Porozmawiajmy lub zostańmy w kontakcie',
-        desc:
-          'Zostaw wiadomość przez formularz, zapisz się na powiadomienia o starcie rejestracji albo napisz bezpośrednio do naszego zespołu organizacyjnego.',
-        emailLabel: 'Napisz do nas bezpośrednio:',
-        copyBtn: 'Kopiuj',
+        eyebrow: 'KONTAKT',
+        title: 'Napisz do nas',
+        lead:
+          'Masz pytanie dotyczące wydarzenia, partnerstwa lub udziału w zespole? Skontaktuj się z nami bezpośrednio.',
+        emailLabel: 'Bezpośredni adres e-mail',
+        copyBtn: 'Kopiuj adres',
         copiedBtn: 'Skopiowano!',
-        cityTitle: 'Gdańsk, Polska',
-        citySub: 'Historyczne Główne Miasto • rejon Bramy Targowej'
+        city: 'Elbląg, Polska',
+        venue: 'Biblioteka w Elblągu'
       },
       form: {
         nameLabel: 'Imię i nazwisko',
         namePlaceholder: 'Jan Kowalski',
         emailLabel: 'Adres e-mail',
         emailPlaceholder: 'jan@przyklad.pl',
-        topicLabel: 'W jakiej sprawie piszesz?',
-        topicAttendee: 'Chcę otrzymać powiadomienie o biletach (Stay tuned)',
-        topicSpeaker: 'Zgłoszenie prelegenta / propozycja idei',
-        topicPartner: 'Współpraca partnerska / sponsoring',
-        topicVolunteer: 'Wolontariat / dołączenie do zespołu',
-        topicOther: 'Inne pytanie',
-        messageLabel: 'Wiadomość (opcjonalnie przy zapisie na powiadomienia)',
-        messagePlaceholder: 'Opowiedz nam krótko o swoim pomyśle lub propozycji współpracy...',
-        submit: 'Wyślij zgłoszenie',
-        errorRequired: 'Prosimy o podanie imienia oraz poprawnego adresu e-mail.',
-        successMsg:
-          'Dziękujemy! Twoje zgłoszenie zostało zapisane. Skontaktujemy się z Tobą wkrótce.'
+        messageLabel: 'Wiadomość',
+        messagePlaceholder: 'Twoja wiadomość...',
+        submit: 'Wyślij wiadomość',
+        errorMsg: 'Prosimy o uzupełnienie imienia, poprawnego adresu e-mail oraz treści wiadomości.',
+        successMsg: 'Dziękujemy! Wiadomość została zapisana — odpowiemy najszybciej jak to możliwe.'
       },
       footer: {
-        tagline: 'Idee warte rozpowszechniania • Gdańsk, 12 czerwca 2026',
         licenseSub:
           'To niezależne wydarzenie TEDx jest organizowane na podstawie licencji udzielonej przez TED.',
+        tedxLink: 'Program TEDx (TED.com)',
         copyright: '© 2026 TEDxBramaTargowa. Wszelkie prawa zastrzeżone.'
       }
     },
 
     en: {
       meta: {
-        title: 'TEDxBramaTargowa | 12 June 2026 • Gdańsk',
+        title: 'TEDxBramaTargowa | 12 June 2026 • Elbląg',
         description:
-          'TEDxBramaTargowa – an independently organized TEDx event in the heart of Gdańsk, Poland. Save the date: 12 June 2026. Ideas worth spreading.',
+          'TEDxBramaTargowa – an independently organized TEDx event in Elbląg, Poland. Save the date: 12 June 2026.',
         toggleAria: 'Switch language to Polish (Przełącz na polski)'
       },
       a11y: {
         skip: 'Skip to main content'
       },
       nav: {
-        home: 'Home',
-        about: 'About',
-        involved: 'Get Involved',
+        start: 'Start',
+        about: 'About Us',
+        city: 'Elbląg',
+        speakers: 'Speakers',
+        program: 'Program',
         contact: 'Contact',
-        menuAria: 'Toggle navigation menu'
+        buyTicket: 'Buy Ticket',
+        menuAria: 'Toggle mobile navigation menu'
       },
-      hero: {
-        badge: 'COMING SOON • SAVE THE DATE • GDAŃSK',
-        subtitle: 'Ideas worth spreading',
-        lead:
-          'A gathering of bold ideas, science, culture, and innovation in the historic heart of Gdańsk. We are crafting a stage for conversations that inspire action.',
-        dateLabel: 'Event Date',
+      common: {
+        comingSoon: 'Coming soon'
+      },
+      start: {
+        comingSoon: 'COMING SOON',
+        tagline: 'Ideas worth spreading',
+        dateLabel: 'Date',
         dateValue: '12 June 2026',
-        locationLabel: 'Location',
-        locationValue: 'Gdańsk • Market Gate (Brama Targowa)',
+        venueLabel: 'Venue',
+        venueValue: 'Library in Elbląg',
         countdownAria: 'Countdown timer to TEDxBramaTargowa',
-        ctaPrimary: 'Stay tuned',
-        ctaSecondary: 'About the event'
+        learnMore: 'About the idea',
+        gateAlt: 'Stylized Market Gate emblem with a glowing red neon X'
       },
       countdown: {
         days: 'Days',
@@ -173,196 +193,298 @@
         seconds: 'Seconds'
       },
       about: {
-        tag: 'ABOUT THE EVENT',
-        title: 'A new chapter of ideas in the heart of Gdańsk',
-        p1:
-          'Preparations are officially underway for TEDxBramaTargowa in Gdańsk! Right beside the historic Market Gate (Brama Targowa)—where trade routes, diverse cultures, and bold visions have converged for centuries—we are building a stage for modern explorers, creators, and changemakers.',
-        p2:
-          'In the spirit of TED’s global mission, “Ideas worth spreading,” our team is curating a lineup of inspiring live talks and meaningful conversations. Stay tuned as we announce our official event theme, first speakers, and attendee registration soon.',
-        whatIsTitle: 'What is TEDx?',
-        whatIsBody:
-          'In the spirit of ideas worth spreading, TED has created a program called TEDx—local, self-organized events that bring people together to share a TED-like experience. In TEDxBramaTargowa, “x” = independently organized TED event.',
-        stage1Status: 'Now',
-        stage1Title: 'Kickoff & Team Building',
-        stage1Desc:
-          'Launching preparations in Gdańsk and opening conversations with prospective partners, volunteers, and speaker candidates.',
-        stage2Status: 'Coming soon',
-        stage2Title: 'Theme & Speaker Announcements',
-        stage2Desc:
-          'Unveiling our curatorial theme and introducing the speakers who will step onto the iconic TEDx red dot.',
-        stage3Status: 'Spring 2026',
-        stage3Title: 'Registration & Ticket Release',
-        stage3Desc:
-          'Opening attendee registration and publishing the full event schedule.'
+        eyebrow: 'EVENT IDEA',
+        title: 'About TEDxBramaTargowa',
+        lead:
+          'TEDxBramaTargowa is an independent initiative organized in Elbląg under license from TED, driven by the mission of “Ideas worth spreading.” We are creating an inspiring space for science, culture, and fresh perspectives at the Library in Elbląg.',
+        photoHint: 'Photo placeholder',
+        slot1Caption: 'Event Venue • Library in Elbląg',
+        slot2Caption: 'TEDxBramaTargowa Organizing Team',
+        slot3Caption: 'Behind the Scenes • Elbląg',
+        whatIsTedxTitle: 'What is TEDx?',
+        whatIsTedxBody:
+          'In the spirit of ideas worth spreading, TED has created a program called TEDx. TEDx is a program of local, self-organized events that bring people together to share a TED-like experience. At our TEDxBramaTargowa event, TED Talks video and live speakers will combine to spark deep discussion and connection in a small group. The TED Conference provides general guidance for the TEDx program, but individual TEDx events, including ours, are self-organized under a free license from TED.',
+        tedxProgramLink: 'Learn more about the TEDx Program on TED.com',
+        aboutTedTitle: 'About TED',
+        aboutTedBody:
+          'TED is a nonprofit, nonpartisan organization dedicated to discovering, debating and spreading ideas that spark conversation, deepen understanding and drive meaningful change. Everything TED does is driven by curiosity and made freely available via TED Talks on TED.com and through thousands of independently organized TEDx events around the world.',
+        tedMainLink: 'Visit official TED.com'
       },
-      involved: {
-        tag: 'GET INVOLVED',
-        title: 'Co-create TEDxBramaTargowa',
-        subtitle:
-          'Remarkable events are built by passionate people. We are looking for voices worth hearing, partners ready to empower the local community, and dedicated volunteers.',
-        speakerTitle: 'Speakers',
-        speakerDesc:
-          'Do you have a breakthrough project, a fresh perspective, or a story capable of shifting mindsets? Submit a talk proposal or nominate an inspiring speaker.',
-        speakerCta: 'Propose an idea',
-        partnerTitle: 'Partners',
-        partnerDesc:
-          'Align your brand with the prestigious TEDx format in Gdańsk. Support science, culture, and innovation as an official event partner.',
-        partnerCta: 'Become a partner',
-        volunteerTitle: 'Volunteers',
-        volunteerDesc:
-          'Want hands-on experience producing an inspiring event behind the scenes while meeting extraordinary people? Join our organizing team!',
-        volunteerCta: 'Join the team'
+      city: {
+        eyebrow: 'HOST CITY • ELBLĄG',
+        title: 'Elbląg & The Market Gate',
+        lead:
+          'One of Poland’s oldest cities becomes a stage for conversations about the future. Naming our event after Elbląg’s historic Market Gate (Brama Targowa) is a deliberate tribute to local heritage.',
+        gateTitle: 'Brama Targowa — A Threshold for Ideas',
+        gateBody:
+          'Built in the 14th century, the Gothic Market Gate (Brama Targowa) is Elbląg’s most iconic landmark and home to the famous legend of the Baker’s Apprentice. For centuries it served as an open gateway welcoming merchants, travelers, and fresh perspectives. For TEDxBramaTargowa, it symbolizes openness to dialogue and bold new thinking.',
+        elblagTitle: 'Elbląg & The Old Town Library',
+        elblagBody:
+          'Founded in 1237, Elbląg grew through Hanseatic traditions of collaboration and cultural exchange. Today, right in the beautifully rebuilt Old Town steps away from the Market Gate, the Library in Elbląg brings together speakers and curious minds ready to share ideas worth spreading.',
+        photo1Caption: '14th-century Market Gate (Brama Targowa) in Elbląg',
+        photo2Caption: 'Old Town & Library in Elbląg'
+      },
+      speakers: {
+        title: 'Speakers',
+        lead: 'Our lineup of speakers for this edition will be announced gradually.',
+        slotName: 'To be announced',
+        slotTopic: 'Talk topic — in preparation'
+      },
+      program: {
+        title: 'Event Program',
+        lead: 'The detailed schedule for 12 June 2026 will be published ahead of registration.',
+        slot1Title: 'Session I — Opening & Talks',
+        slot2Title: 'Networking Break',
+        slot3Title: 'Session II — Talks & Finale',
+        slotPlaceholder: 'Session details coming soon'
+      },
+      tickets: {
+        eyebrow: 'ATTENDEE REGISTRATION',
+        title: 'TEDxBramaTargowa Tickets',
+        desc:
+          'Seating at our licensed TEDx event is limited. Use the button below to proceed directly to the official ticket store.',
+        cta: 'Proceed to ticket shop',
+        soonNotice: 'Ticket sales start soon'
       },
       contact: {
-        tag: 'DIRECT CONTACT',
-        heading: 'Let’s talk or stay in touch',
-        desc:
-          'Send us a note via the form, sign up for ticket release updates, or reach out directly to our organizing team via email.',
-        emailLabel: 'Email us directly:',
-        copyBtn: 'Copy',
+        eyebrow: 'CONTACT',
+        title: 'Get in touch',
+        lead:
+          'Have a question about the event, partnerships, or joining our team? Reach out to us directly.',
+        emailLabel: 'Direct email address',
+        copyBtn: 'Copy email',
         copiedBtn: 'Copied!',
-        cityTitle: 'Gdańsk, Poland',
-        citySub: 'Historic Main Town • Brama Targowa District'
+        city: 'Elbląg, Poland',
+        venue: 'Library in Elbląg'
       },
       form: {
         nameLabel: 'Full name',
         namePlaceholder: 'Alex Morgan',
         emailLabel: 'Email address',
         emailPlaceholder: 'alex@example.com',
-        topicLabel: 'How would you like to connect?',
-        topicAttendee: 'Notify me when registration opens (Stay tuned)',
-        topicSpeaker: 'Speaker application / idea nomination',
-        topicPartner: 'Partnership / sponsorship inquiry',
-        topicVolunteer: 'Volunteering / joining the team',
-        topicOther: 'General inquiry',
-        messageLabel: 'Message (optional for Stay tuned updates)',
-        messagePlaceholder: 'Tell us briefly about your idea or collaboration proposal...',
+        messageLabel: 'Message',
+        messagePlaceholder: 'Your message...',
         submit: 'Send message',
-        errorRequired: 'Please enter your name and a valid email address.',
-        successMsg:
-          'Thank you! Your submission has been received. Our team will be in touch soon.'
+        errorMsg: 'Please provide your name, a valid email address, and a message.',
+        successMsg: 'Thank you! Your message has been received — we will get back to you soon.'
       },
       footer: {
-        tagline: 'Ideas worth spreading • Gdańsk, 12 June 2026',
         licenseSub:
-          'Independent local event organized in Gdańsk under official license from TED.',
+          'Independent local event organized in Elbląg under official license from TED.',
+        tedxLink: 'TEDx Program (TED.com)',
         copyright: '© 2026 TEDxBramaTargowa. All rights reserved.'
       }
     }
   };
 
   /* ------------------------------------------------------------------------
-     3. STAN APLIKACJI I POMOCNICZE FUNKCJE I18N
+     3. STAN APLIKACJI I PRZEŁĄCZANIE JĘZYKÓW (PL / EN)
      ------------------------------------------------------------------------ */
+  const VALID_VIEWS = ['start', 'about', 'city', 'speakers', 'program', 'tickets', 'contact'];
   let currentLang = 'pl';
-  let lastFeedbackType = null; // 'error' | 'success' | null
+  let currentView = 'start';
   let isCopiedState = false;
+  let lastFormState = null; // 'error' | 'success' | null
 
   function resolveKey(lang, path) {
-    return path.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : null), TRANSLATIONS[lang]);
+    return path.split('.').reduce(
+      (acc, key) => (acc && acc[key] !== undefined ? acc[key] : null),
+      TRANS[lang]
+    );
   }
 
-  function applyTranslations(lang, animate = false) {
-    if (!TRANSLATIONS[lang]) return;
+  function applyLanguage(lang, animate = false) {
+    if (!TRANS[lang]) return;
     currentLang = lang;
 
-    const runUpdate = () => {
+    const updateDOM = () => {
       document.documentElement.lang = lang;
-      document.title = TRANSLATIONS[lang].meta.title;
+      document.title = TRANS[lang].meta.title;
 
       const metaDesc = document.querySelector('meta[name="description"]');
       if (metaDesc) {
-        metaDesc.setAttribute('content', TRANSLATIONS[lang].meta.description);
+        metaDesc.setAttribute('content', TRANS[lang].meta.description);
       }
 
-      // Wszystkie teksty [data-i18n]
       document.querySelectorAll('[data-i18n]').forEach((el) => {
-        const key = el.getAttribute('data-i18n');
-        // Pomijamy przycisk kopiowania, jeśli akurat wyświetla stan "Skopiowano!"
         if (el.id === 'copy-email-btn' && isCopiedState) {
-          el.textContent = TRANSLATIONS[lang].contact.copiedBtn;
+          el.textContent = TRANS[lang].contact.copiedBtn;
           return;
         }
-        const value = resolveKey(lang, key);
-        if (value !== null) {
-          el.textContent = value;
+        const val = resolveKey(lang, el.getAttribute('data-i18n'));
+        if (val !== null) {
+          el.textContent = val;
         }
       });
 
-      // Placeholdery formularza [data-i18n-placeholder]
       document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
-        const key = el.getAttribute('data-i18n-placeholder');
-        const value = resolveKey(lang, key);
-        if (value !== null) {
-          el.setAttribute('placeholder', value);
+        const val = resolveKey(lang, el.getAttribute('data-i18n-placeholder'));
+        if (val !== null) {
+          el.setAttribute('placeholder', val);
         }
       });
 
-      // Atrybuty dostępności [data-i18n-aria]
       document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
-        const key = el.getAttribute('data-i18n-aria');
-        const value = resolveKey(lang, key);
-        if (value !== null) {
-          el.setAttribute('aria-label', value);
+        const val = resolveKey(lang, el.getAttribute('data-i18n-aria'));
+        if (val !== null) {
+          el.setAttribute('aria-label', val);
         }
       });
 
-      // Przycisk PL / EN
+      document.querySelectorAll('[data-i18n-alt]').forEach((el) => {
+        const val = resolveKey(lang, el.getAttribute('data-i18n-alt'));
+        if (val !== null) {
+          el.setAttribute('alt', val);
+        }
+      });
+
       const langToggleBtn = document.getElementById('lang-toggle');
       if (langToggleBtn) {
-        langToggleBtn.setAttribute('aria-label', TRANSLATIONS[lang].meta.toggleAria);
+        langToggleBtn.setAttribute('aria-label', TRANS[lang].meta.toggleAria);
       }
 
-      document.querySelectorAll('[data-lang-indicator]').forEach((indicator) => {
-        const isCurrent = indicator.getAttribute('data-lang-indicator') === lang;
-        indicator.classList.toggle('active', isCurrent);
+      document.querySelectorAll('[data-lang-indicator]').forEach((ind) => {
+        ind.classList.toggle('active', ind.getAttribute('data-lang-indicator') === lang);
       });
 
-      // Aktualizacja aktywnego komunikatu formularza (jeśli jest widoczny)
-      const feedbackEl = document.getElementById('form-feedback');
-      if (feedbackEl && !feedbackEl.hidden && lastFeedbackType) {
-        feedbackEl.textContent =
-          lastFeedbackType === 'success'
-            ? TRANSLATIONS[lang].form.successMsg
-            : TRANSLATIONS[lang].form.errorRequired;
+      // Aktualizacja widocznego komunikatu biletowego przy zmianie języka
+      const ticketNotice = document.getElementById('ticket-status-notice');
+      if (ticketNotice && !ticketNotice.hidden) {
+        ticketNotice.textContent = TRANS[lang].tickets.soonNotice;
+      }
+
+      // Aktualizacja widocznego komunikatu formularza przy zmianie języka
+      const formFeedback = document.getElementById('form-feedback');
+      if (formFeedback && !formFeedback.hidden && lastFormState) {
+        formFeedback.textContent =
+          lastFormState === 'success' ? TRANS[lang].form.successMsg : TRANS[lang].form.errorMsg;
       }
 
       try {
         sessionStorage.setItem('tedx_lang', lang);
       } catch (_) {
-        // Ignoruj brak dostępu do sessionStorage w trybach restrykcyjnych
+        // Bezpieczny fallback
       }
     };
 
     if (animate) {
       document.body.classList.add('lang-fading');
       window.setTimeout(() => {
-        runUpdate();
+        updateDOM();
         document.body.classList.remove('lang-fading');
       }, 130);
     } else {
-      runUpdate();
+      updateDOM();
     }
   }
 
   /* ------------------------------------------------------------------------
-     4. DYNAMICZNY LICZNIK CZASU (COUNTDOWN TIMER)
+     4. ROUTER WIELOZAKŁADKOWY SPA (BEZ PRZEŁADOWANIA STRONY)
      ------------------------------------------------------------------------ */
-  function getEffectiveTargetTime(nowMs) {
-    const primaryTarget = new Date(EVENT_CONFIG.targetDateISO);
-    if (!EVENT_CONFIG.rollForwardIfPast || primaryTarget.getTime() > nowMs) {
-      return primaryTarget.getTime();
+  function closeMobileMenu() {
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mainNav = document.getElementById('main-nav');
+    if (mobileBtn && mainNav) {
+      mobileBtn.setAttribute('aria-expanded', 'false');
+      mainNav.classList.remove('is-open');
+    }
+  }
+
+  function switchView(targetView, updateHash = true) {
+    const viewName = VALID_VIEWS.includes(targetView) ? targetView : 'start';
+    currentView = viewName;
+
+    // Ukryj pozostałe sekcje i pokaż wyłącznie wybrany widok z płynną animacją
+    document.querySelectorAll('.tab-view').forEach((section) => {
+      const isMatch = section.getAttribute('data-view') === viewName;
+      if (isMatch) {
+        section.hidden = false;
+        section.classList.remove('is-active');
+        // Wymuszenie reflow dla płynnego odtworzenia animacji wejścia
+        void section.offsetWidth;
+        section.classList.add('is-active');
+      } else {
+        section.hidden = true;
+        section.classList.remove('is-active');
+      }
+    });
+
+    // Podświetlenie aktywnej zakładki czerwoną linią LED
+    document.querySelectorAll('.nav-tab').forEach((tab) => {
+      const isActive = tab.getAttribute('data-tab-target') === viewName;
+      tab.classList.toggle('is-active', isActive);
+      tab.setAttribute('aria-selected', String(isActive));
+    });
+
+    // Stan aktywności przycisku CTA "Kup Bilet"
+    document.querySelectorAll('.btn-buy-cta').forEach((cta) => {
+      cta.classList.toggle('is-active', viewName === 'tickets');
+    });
+
+    if (updateHash && window.location.hash !== `#${viewName}`) {
+      try {
+        history.replaceState(null, '', `#${viewName}`);
+      } catch (_) {
+        // Ignoruj w środowiskach blokujących history API
+      }
     }
 
-    // Jeśli 12 czerwca 2026 już minął w zegarze urządzenia, wyznacz najbliższy 12 czerwca (10:00)
-    const nowDate = new Date(nowMs);
-    let year = nowDate.getFullYear();
-    let candidate = new Date(`${year}-06-12T10:00:00+02:00`);
-    while (candidate.getTime() <= nowMs) {
-      year += 1;
-      candidate = new Date(`${year}-06-12T10:00:00+02:00`);
+    closeMobileMenu();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function initRouter() {
+    document.querySelectorAll('[data-tab-target]').forEach((trigger) => {
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = trigger.getAttribute('data-tab-target');
+        switchView(target, true);
+      });
+    });
+
+    window.addEventListener('hashchange', () => {
+      const hashView = window.location.hash.replace('#', '').trim();
+      if (VALID_VIEWS.includes(hashView) && hashView !== currentView) {
+        switchView(hashView, false);
+      }
+    });
+
+    // Obsługa menu mobilnego (hamburger)
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mainNav = document.getElementById('main-nav');
+    if (mobileBtn && mainNav) {
+      mobileBtn.addEventListener('click', () => {
+        const expanded = mobileBtn.getAttribute('aria-expanded') === 'true';
+        mobileBtn.setAttribute('aria-expanded', String(!expanded));
+        mainNav.classList.toggle('is-open', !expanded);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMobileMenu();
+      });
     }
-    return candidate.getTime();
+
+    // Odczyt początkowej zakładki z adresu URL (domyślnie 'start')
+    const initialHash = window.location.hash.replace('#', '').trim();
+    switchView(VALID_VIEWS.includes(initialHash) ? initialHash : 'start', false);
+  }
+
+  /* ------------------------------------------------------------------------
+     5. ODLICZANIE DO WYDARZENIA (COUNTDOWN)
+     ------------------------------------------------------------------------ */
+  function getEffectiveTargetTime(nowMs) {
+    const primary = new Date(EVENT_CONFIG.targetDateISO);
+    if (!EVENT_CONFIG.rollForwardIfPast || primary.getTime() > nowMs) {
+      return primary.getTime();
+    }
+
+    let year = new Date(nowMs).getFullYear();
+    let nextEdition = new Date(`${year}-06-12T10:00:00+02:00`);
+    while (nextEdition.getTime() <= nowMs) {
+      year += 1;
+      nextEdition = new Date(`${year}-06-12T10:00:00+02:00`);
+    }
+    return nextEdition.getTime();
   }
 
   function initCountdown() {
@@ -373,112 +495,45 @@
 
     if (!daysEl || !hoursEl || !minutesEl || !secondsEl) return;
 
-    const pad = (num) => String(num).padStart(2, '0');
+    const pad = (n) => String(n).padStart(2, '0');
 
-    const updateTimer = () => {
+    const tick = () => {
       const now = Date.now();
-      const targetTime = getEffectiveTargetTime(now);
-      const diff = Math.max(0, targetTime - now);
+      const diff = Math.max(0, getEffectiveTargetTime(now) - now);
 
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((diff / (1000 * 60)) % 60);
-      const seconds = Math.floor((diff / 1000) % 60);
-
-      daysEl.textContent = pad(days);
-      hoursEl.textContent = pad(hours);
-      minutesEl.textContent = pad(minutes);
-      secondsEl.textContent = pad(seconds);
+      daysEl.textContent = pad(Math.floor(diff / (1000 * 60 * 60 * 24)));
+      hoursEl.textContent = pad(Math.floor((diff / (1000 * 60 * 60)) % 24));
+      minutesEl.textContent = pad(Math.floor((diff / (1000 * 60)) % 60));
+      secondsEl.textContent = pad(Math.floor((diff / 1000) % 60));
     };
 
-    updateTimer();
-    window.setInterval(updateTimer, 1000);
+    tick();
+    window.setInterval(tick, 1000);
   }
 
   /* ------------------------------------------------------------------------
-     5. NAWIGACJA, MENU MOBILNE I INTERAKCJE FORMULARZA
+     6. OBSŁUGA ZAKUPU BILETÓW ORAZ KONTAKTU
      ------------------------------------------------------------------------ */
-  function initNavigation() {
-    const header = document.querySelector('.site-header');
-    const mobileBtn = document.getElementById('mobile-menu-btn');
-    const mainNav = document.getElementById('main-nav');
-    const navLinks = document.querySelectorAll('.nav-link');
+  function initTicketsAndContact() {
+    // Przycisk zakupu w zakładce "Bilety"
+    const purchaseBtn = document.getElementById('ticket-purchase-btn');
+    const ticketNotice = document.getElementById('ticket-status-notice');
 
-    // Efekt przyciemnienia paska nawigacji przy przewijaniu
-    const onScroll = () => {
-      if (header) {
-        header.classList.toggle('scrolled', window.scrollY > 16);
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    // Menu mobilne
-    const closeMobileMenu = () => {
-      if (!mobileBtn || !mainNav) return;
-      mobileBtn.setAttribute('aria-expanded', 'false');
-      mainNav.classList.remove('is-open');
-    };
-
-    if (mobileBtn && mainNav) {
-      mobileBtn.addEventListener('click', () => {
-        const expanded = mobileBtn.getAttribute('aria-expanded') === 'true';
-        mobileBtn.setAttribute('aria-expanded', String(!expanded));
-        mainNav.classList.toggle('is-open', !expanded);
-      });
-
-      navLinks.forEach((link) => {
-        link.addEventListener('click', closeMobileMenu);
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeMobileMenu();
+    if (purchaseBtn) {
+      purchaseBtn.addEventListener('click', () => {
+        const url = (EVENT_CONFIG.ticketShopUrl || '').trim();
+        if (!url || url === '#') {
+          if (ticketNotice) {
+            ticketNotice.textContent = TRANS[currentLang].tickets.soonNotice;
+            ticketNotice.hidden = false;
+          }
+          return;
+        }
+        window.open(url, '_blank', 'noopener,noreferrer');
       });
     }
 
-    // Podświetlanie aktywnej sekcji w nawigacji
-    if ('IntersectionObserver' in window) {
-      const sections = document.querySelectorAll('main section[id]');
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              const id = entry.target.getAttribute('id');
-              navLinks.forEach((link) => {
-                const href = link.getAttribute('href');
-                const matches =
-                  href === `#${id}` ||
-                  (id === 'get-involved' && href === '#get-involved');
-                link.classList.toggle('active', matches);
-              });
-            }
-          });
-        },
-        { rootMargin: '-35% 0px -55% 0px' }
-      );
-
-      sections.forEach((sec) => observer.observe(sec));
-    }
-  }
-
-  function initContactInteractions() {
-    // Automatyczne ustawianie tematu formularza po kliknięciu w kartę / CTA
-    const topicSelect = document.getElementById('input-topic');
-    const nameInput = document.getElementById('input-name');
-
-    document.querySelectorAll('[data-select-role]').forEach((trigger) => {
-      trigger.addEventListener('click', () => {
-        const role = trigger.getAttribute('data-select-role');
-        if (topicSelect && role) {
-          topicSelect.value = role;
-        }
-        if (nameInput) {
-          window.setTimeout(() => nameInput.focus({ preventScroll: true }), 450);
-        }
-      });
-    });
-
-    // Kopiowanie adresu e-mail do schowka
+    // Kopiowanie adresu e-mail
     const copyBtn = document.getElementById('copy-email-btn');
     if (copyBtn) {
       copyBtn.addEventListener('click', async () => {
@@ -487,10 +542,10 @@
             await navigator.clipboard.writeText(EVENT_CONFIG.contactEmail);
           }
           isCopiedState = true;
-          copyBtn.textContent = TRANSLATIONS[currentLang].contact.copiedBtn;
+          copyBtn.textContent = TRANS[currentLang].contact.copiedBtn;
           window.setTimeout(() => {
             isCopiedState = false;
-            copyBtn.textContent = TRANSLATIONS[currentLang].contact.copyBtn;
+            copyBtn.textContent = TRANS[currentLang].contact.copyBtn;
           }, 2200);
         } catch (_) {
           window.location.href = `mailto:${EVENT_CONFIG.contactEmail}`;
@@ -498,7 +553,7 @@
       });
     }
 
-    // Obsługa wysyłki formularza (walidacja po stronie klienta + potwierdzenie)
+    // Formularz kontaktowy
     const form = document.getElementById('contact-form');
     const feedbackEl = document.getElementById('form-feedback');
 
@@ -508,52 +563,51 @@
 
         const nameVal = form.elements.name.value.trim();
         const emailVal = form.elements.email.value.trim();
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const msgVal = form.elements.message.value.trim();
+        const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
 
         feedbackEl.hidden = false;
 
-        if (!nameVal || !emailRegex.test(emailVal)) {
-          lastFeedbackType = 'error';
+        if (!nameVal || !validEmail || !msgVal) {
+          lastFormState = 'error';
           feedbackEl.className = 'form-feedback is-error';
-          feedbackEl.textContent = TRANSLATIONS[currentLang].form.errorRequired;
+          feedbackEl.textContent = TRANS[currentLang].form.errorMsg;
           return;
         }
 
-        lastFeedbackType = 'success';
+        lastFormState = 'success';
         feedbackEl.className = 'form-feedback is-success';
-        feedbackEl.textContent = TRANSLATIONS[currentLang].form.successMsg;
+        feedbackEl.textContent = TRANS[currentLang].form.successMsg;
         form.reset();
       });
     }
   }
 
   /* ------------------------------------------------------------------------
-     6. INICJALIZACJA PO ZAŁADOWANIU DOM
+     7. START APLIKACJI
      ------------------------------------------------------------------------ */
   document.addEventListener('DOMContentLoaded', () => {
-    // Domyślny język to polski ('pl'), chyba że użytkownik zmienił go w bieżącej sesji
-    let savedLang = 'pl';
+    let initialLang = 'pl';
     try {
-      const stored = sessionStorage.getItem('tedx_lang');
-      if (stored === 'pl' || stored === 'en') {
-        savedLang = stored;
+      const saved = sessionStorage.getItem('tedx_lang');
+      if (saved === 'pl' || saved === 'en') {
+        initialLang = saved;
       }
     } catch (_) {
-      savedLang = 'pl';
+      initialLang = 'pl';
     }
 
-    applyTranslations(savedLang, false);
+    applyLanguage(initialLang, false);
 
     const langToggleBtn = document.getElementById('lang-toggle');
     if (langToggleBtn) {
       langToggleBtn.addEventListener('click', () => {
-        const nextLang = currentLang === 'pl' ? 'en' : 'pl';
-        applyTranslations(nextLang, true);
+        applyLanguage(currentLang === 'pl' ? 'en' : 'pl', true);
       });
     }
 
+    initRouter();
     initCountdown();
-    initNavigation();
-    initContactInteractions();
+    initTicketsAndContact();
   });
 })();
