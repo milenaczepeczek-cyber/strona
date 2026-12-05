@@ -115,6 +115,116 @@ body.lang-fading [data-i18n] {
 }
 
 /* ==========================================================================
+   0B. ŚWIETLNY KURSOR LED W KSZTAŁCIE LITERY "X"
+   ========================================================================== */
+.led-x-cursor {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.has-x-cursor,
+  body.has-x-cursor * {
+    cursor: none !important;
+  }
+
+  .led-x-cursor {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    margin-left: -12px;
+    margin-top: -12px;
+    pointer-events: none;
+    z-index: 10000;
+    opacity: 0;
+    will-change: transform, opacity;
+    transition: opacity 0.18s ease;
+  }
+
+  .led-x-cursor.is-visible {
+    opacity: 1;
+  }
+
+  .led-x-cursor-aura {
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(230, 43, 30, 0.34) 0%,
+      rgba(230, 43, 30, 0.09) 46%,
+      rgba(230, 43, 30, 0) 74%
+    );
+    border: 1px solid rgba(230, 43, 30, 0);
+    transition: transform 0.22s var(--ease-out), border-color 0.22s ease, background 0.22s ease;
+  }
+
+  .led-x-cursor-svg {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+    filter:
+      drop-shadow(0 0 5px #ff473a)
+      drop-shadow(0 0 12px rgba(230, 43, 30, 0.92));
+    transition: transform 0.18s var(--ease-out), filter 0.18s ease;
+  }
+
+  .x-neon-glow {
+    stroke: var(--tedx-red);
+    stroke-width: 5.4;
+    stroke-linecap: round;
+    opacity: 0.62;
+  }
+
+  .x-neon-core {
+    stroke: #ffd9d5;
+    stroke-width: 2.1;
+    stroke-linecap: round;
+    transition: stroke 0.18s ease;
+  }
+
+  .x-neon-center {
+    fill: #ffffff;
+  }
+
+  /* Podświetlenie i powiększenie nad klikalnymi przyciskami / linkami */
+  .led-x-cursor.is-interactive .led-x-cursor-svg {
+    transform: scale(1.26);
+    filter:
+      drop-shadow(0 0 7px #ff665b)
+      drop-shadow(0 0 18px var(--tedx-red));
+  }
+
+  .led-x-cursor.is-interactive .x-neon-core {
+    stroke: #ffffff;
+  }
+
+  .led-x-cursor.is-interactive .led-x-cursor-aura {
+    transform: scale(1.18);
+    border-color: rgba(230, 43, 30, 0.42);
+    background: radial-gradient(
+      circle,
+      rgba(230, 43, 30, 0.45) 0%,
+      rgba(230, 43, 30, 0.14) 52%,
+      rgba(230, 43, 30, 0) 76%
+    );
+  }
+
+  /* Impuls przy kliknięciu myszką */
+  .led-x-cursor.is-pressed .led-x-cursor-svg {
+    transform: scale(0.84);
+  }
+
+  .led-x-cursor.is-pressed .led-x-cursor-aura {
+    transform: scale(1.32);
+  }
+}
+
+/* ==========================================================================
    1. LOGO TEDx (NA GÓRZE) + BRAMA TARGOWA (POD SPODEM) + PODPIS LICENCYJNY
    ========================================================================== */
 .brand-block {
@@ -917,6 +1027,37 @@ body.lang-fading [data-i18n] {
   display: block;
 }
 
+.photo-frame.has-photo {
+  aspect-ratio: 16 / 9;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #050505;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+}
+
+.photo-frame.has-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 68%, rgba(0, 0, 0, 0.42) 100%);
+  pointer-events: none;
+}
+
+.photo-frame.has-photo img {
+  object-position: center 18%;
+  transition: transform 0.55s var(--ease-out);
+}
+
+.photo-frame.has-photo:hover {
+  border-color: rgba(230, 43, 30, 0.62);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.75),
+    0 0 22px rgba(230, 43, 30, 0.18);
+}
+
+.photo-frame.has-photo:hover img {
+  transform: scale(1.035);
+}
+
 .camera-icon {
   width: 32px;
   height: 32px;
@@ -990,8 +1131,172 @@ body.lang-fading [data-i18n] {
 }
 
 /* ==========================================================================
-   WIDOK 2B: ELBLĄG I BRAMA TARGOWA
+   WIDOK 2B: ELBLĄG I BRAMA TARGOWA (Z MAPĄ POLSKI I KRZYŻYKIEM W ELBLĄGU)
    ========================================================================== */
+.city-hero-split {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 36px;
+  align-items: center;
+  margin-bottom: 44px;
+}
+
+.city-header-col {
+  margin-bottom: 0;
+}
+
+.city-coords-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: rgba(12, 12, 12, 0.78);
+  border: 1px solid rgba(230, 43, 30, 0.34);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-light);
+}
+
+.coords-x-mark {
+  color: var(--tedx-red);
+  font-weight: 900;
+  font-size: 0.86rem;
+  text-shadow: 0 0 8px rgba(230, 43, 30, 0.7);
+}
+
+.poland-map-card {
+  padding: 22px 24px 18px;
+  background: rgba(10, 10, 10, 0.74);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.poland-map-card:hover {
+  border-color: rgba(230, 43, 30, 0.45);
+  box-shadow: 0 0 24px rgba(230, 43, 30, 0.14);
+}
+
+.poland-map-frame {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.poland-map-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.poland-outline {
+  fill: rgba(255, 255, 255, 0.025);
+  stroke: rgba(255, 255, 255, 0.42);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: stroke 0.3s ease, fill 0.3s ease;
+}
+
+.poland-map-card:hover .poland-outline {
+  fill: rgba(230, 43, 30, 0.03);
+  stroke: rgba(255, 255, 255, 0.58);
+}
+
+.poland-river {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.09);
+  stroke-width: 1.15;
+  stroke-dasharray: 3 4;
+  stroke-linecap: round;
+}
+
+.poland-country-label {
+  fill: rgba(255, 255, 255, 0.12);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.34em;
+  user-select: none;
+  pointer-events: none;
+}
+
+.elblag-pulse-ring {
+  fill: none;
+  stroke: rgba(230, 43, 30, 0.55);
+  stroke-width: 1.2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mapPinPulse 2.8s ease-out infinite;
+}
+
+@keyframes mapPinPulse {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+.elblag-cross .cross-glow {
+  stroke: var(--tedx-red);
+  stroke-width: 5.2;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+.elblag-cross .cross-core {
+  stroke: #ff4436;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.elblag-leader-line {
+  stroke: rgba(230, 43, 30, 0.65);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.elblag-pin-label {
+  fill: var(--text-white);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.poland-map-caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  width: 100%;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.caption-x-dot {
+  color: var(--tedx-red);
+  font-weight: 900;
+  font-size: 0.82rem;
+}
+
 .city-story-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1554,6 +1859,7 @@ body.lang-fading [data-i18n] {
 
   .photo-placeholders-grid,
   .tedx-official-grid,
+  .city-hero-split,
   .city-story-grid,
   .city-photos-grid {
     grid-template-columns: 1fr;
@@ -1605,6 +1911,7 @@ body.lang-fading [data-i18n] {
   .tab-view.is-active,
   .led-dot,
   .svg-backdrop-x,
+  .elblag-pulse-ring,
   .led-sign-interactive:hover {
     animation: none;
   }

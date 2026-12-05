@@ -36,6 +36,16 @@
     <div class="global-imax-scrim"></div>
   </div>
 
+  <!-- Świetlny kursor LED w kształcie litery X (dla komputerów z myszką / gładzikiem) -->
+  <div class="led-x-cursor" id="led-x-cursor" aria-hidden="true">
+    <span class="led-x-cursor-aura"></span>
+    <svg class="led-x-cursor-svg" viewBox="0 0 36 36" fill="none">
+      <path class="x-neon-glow" d="M10 10L26 26M26 10L10 26" />
+      <path class="x-neon-core" d="M10 10L26 26M26 10L10 26" />
+      <circle class="x-neon-center" cx="18" cy="18" r="1.35" />
+    </svg>
+  </div>
+
   <!-- ==================== GÓRNY PASEK NAWIGACJI (NAVBAR) ==================== -->
   <header class="site-header" id="top">
     <div class="container nav-container">
@@ -458,13 +468,90 @@
          ================================================================== -->
     <section class="tab-view" id="view-city" data-view="city" hidden aria-labelledby="city-heading">
       <div class="container view-container">
-        <header class="view-header">
-          <span class="led-eyebrow" data-i18n="city.eyebrow">MIASTO GOSPODARZ • ELBLĄG</span>
-          <h2 class="view-title" id="city-heading" data-i18n="city.title">Elbląg i symbolika Bramy Targowej</h2>
-          <p class="view-lead" data-i18n="city.lead">
-            Jedno z najstarszych miast w Polsce staje się przestrzenią dla rozmów o przyszłości. Nieprzypadkowo w nazwie naszego wydarzenia znalazła się historyczna Brama Targowa.
-          </p>
-        </header>
+        <div class="city-hero-split">
+          <header class="view-header city-header-col">
+            <span class="led-eyebrow" data-i18n="city.eyebrow">MIASTO GOSPODARZ • ELBLĄG</span>
+            <h2 class="view-title" id="city-heading" data-i18n="city.title">Elbląg i symbolika Bramy Targowej</h2>
+            <p class="view-lead" data-i18n="city.lead">
+              Jedno z najstarszych miast w Polsce staje się przestrzenią dla rozmów o przyszłości. Nieprzypadkowo w nazwie naszego wydarzenia znalazła się historyczna Brama Targowa.
+            </p>
+            <div class="city-coords-pill">
+              <span class="coords-x-mark" aria-hidden="true">✕</span>
+              <span data-i18n="city.coordsTag">54°09′N 19°24′E • Elbląg, Polska Północna</span>
+            </div>
+          </header>
+
+          <!-- Minimalistyczny zarys mapy Polski z czerwonym krzyżykiem (X) w miejscu Elbląga -->
+          <figure class="poland-map-card">
+            <div class="poland-map-frame">
+              <svg
+                class="poland-map-svg"
+                viewBox="0 0 500 470"
+                role="img"
+                aria-label="Zarys mapy Polski z zaznaczonym krzyżykiem w Elblągu"
+                data-i18n-aria="city.mapAria"
+              >
+                <defs>
+                  <filter id="elblag-x-glow" x="-80%" y="-80%" width="260%" height="260%">
+                    <feGaussianBlur stdDeviation="4.5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                  <radialGradient id="elblag-spot-aura" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#E62B1E" stop-opacity="0.32" />
+                    <stop offset="65%" stop-color="#E62B1E" stop-opacity="0.06" />
+                    <stop offset="100%" stop-color="#E62B1E" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+
+                <!-- Wektorowy zarys granic Polski (odwzorowanie geograficzne 14.1°E–24.1°E, 49.0°N–54.8°N) -->
+                <path
+                  class="poland-outline"
+                  d="M 43,97 L 54,114 L 54,143 L 38,171 L 60,188 L 57,205 L 63,233 L 64,261 L 75,288 L 68,308 L 97,313 L 127,325 L 127,338 L 146,361 L 176,346 L 216,374 L 228,386 L 244,403 L 266,398 L 290,425 L 324,414 L 358,409 L 406,438 L 403,384 L 437,349 L 461,313 L 446,287 L 436,261 L 438,224 L 420,206 L 449,181 L 440,124 L 433,82 L 407,65 L 383,69 L 355,67 L 320,66 L 279,64 L 266,69 L 262,64 L 242,67 L 229,66 L 224,54 L 219,38 L 235,49 L 219,34 L 214,33 L 183,38 L 154,50 L 99,78 L 64,91 Z"
+                />
+
+                <!-- Subtelny bieg Wisły dla kontekstu geograficznego Żuław i północy Polski -->
+                <path
+                  class="poland-river"
+                  d="M 244,395 Q 268,374 284,364 Q 332,348 360,321 Q 374,296 368,277 Q 348,242 329,213 Q 302,198 273,191 Q 246,176 227,159 Q 209,150 218,138 Q 235,115 235,84 L 242,67"
+                />
+
+                <!-- Dyskretny podpis wewnątrz konturu -->
+                <text
+                  class="poland-country-label"
+                  x="252"
+                  y="256"
+                  text-anchor="middle"
+                  data-i18n="city.mapCountry"
+                >POLSKA</text>
+
+                <!-- Punkt Elbląga (54°09′N, 19°24′E -> x=261, y=79) z czerwonym krzyżykiem LED -->
+                <g class="elblag-marker" transform="translate(261, 79)">
+                  <circle cx="0" cy="0" r="34" fill="url(#elblag-spot-aura)" />
+                  <circle class="elblag-pulse-ring" cx="0" cy="0" r="16" />
+
+                  <!-- Krzyżyk (X) oznaczający Elbląg -->
+                  <g class="elblag-cross" filter="url(#elblag-x-glow)">
+                    <line x1="-8.5" y1="-8.5" x2="8.5" y2="8.5" class="cross-glow" />
+                    <line x1="8.5" y1="-8.5" x2="-8.5" y2="8.5" class="cross-glow" />
+                    <line x1="-8.5" y1="-8.5" x2="8.5" y2="8.5" class="cross-core" />
+                    <line x1="8.5" y1="-8.5" x2="-8.5" y2="8.5" class="cross-core" />
+                  </g>
+
+                  <!-- Linia wskazująca i etykieta ELBLĄG -->
+                  <line x1="15" y1="0" x2="34" y2="0" class="elblag-leader-line" />
+                  <text x="41" y="4.5" class="elblag-pin-label">ELBLĄG</text>
+                </g>
+              </svg>
+            </div>
+            <figcaption class="poland-map-caption">
+              <span class="caption-x-dot" aria-hidden="true">✕</span>
+              <span data-i18n="city.mapCaption">Elbląg — pierwszy niezależny TEDx w mieście</span>
+            </figcaption>
+          </figure>
+        </div>
 
         <div class="city-story-grid">
           <article class="city-card">
@@ -484,36 +571,30 @@
           </article>
         </div>
 
-        <!-- Placeholdery na zdjęcia miasta i Bramy Targowej -->
+        <!-- Zdjęcia Bramy Targowej oraz Biblioteki w Elblągu -->
         <div class="city-photos-grid">
-          <!--
-            MIEJSCE NA ZDJĘCIE MIASTA #1 (Brama Targowa w Elblągu):
-            Zamień zawartość <div class="photo-frame"> na <img src="brama-targowa.jpg" alt="Brama Targowa w Elblągu" />
-          -->
           <figure class="photo-slot">
-            <div class="photo-frame">
-              <svg class="camera-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                <circle cx="12" cy="13" r="4"></circle>
-              </svg>
-              <span class="placeholder-hint" data-i18n="about.photoHint">Miejsce na zdjęcie</span>
+            <div class="photo-frame has-photo">
+              <img
+                id="city-gate-photo"
+                alt="XIV-wieczna Brama Targowa w Elblągu nocą"
+                data-i18n-alt="city.photo1Alt"
+                decoding="async"
+              />
             </div>
             <figcaption class="photo-caption" data-i18n="city.photo1Caption">
               XIV-wieczna Brama Targowa w Elblągu
             </figcaption>
           </figure>
 
-          <!--
-            MIEJSCE NA ZDJĘCIE MIASTA #2 (Stare Miasto / Biblioteka w Elblągu):
-            Zamień zawartość <div class="photo-frame"> na <img src="elblag-stare-miasto.jpg" alt="Stare Miasto w Elblągu" />
-          -->
           <figure class="photo-slot">
-            <div class="photo-frame">
-              <svg class="camera-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                <circle cx="12" cy="13" r="4"></circle>
-              </svg>
-              <span class="placeholder-hint" data-i18n="about.photoHint">Miejsce na zdjęcie</span>
+            <div class="photo-frame has-photo">
+              <img
+                id="city-library-photo"
+                alt="Biblioteka w Elblągu na Starym Mieście o zmierzchu"
+                data-i18n-alt="city.photo2Alt"
+                decoding="async"
+              />
             </div>
             <figcaption class="photo-caption" data-i18n="city.photo2Caption">
               Stare Miasto i Biblioteka w Elblągu
