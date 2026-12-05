@@ -30,6 +30,12 @@
 <body>
   <a href="#main-content" class="skip-link" data-i18n="a11y.skip">Przejdź do treści głównej</a>
 
+  <!-- Globalne kinowe tło IMAX LED z pływającymi czerwonymi kropkami na całej stronie -->
+  <div class="global-imax-bg" aria-hidden="true">
+    <canvas id="imax-bg-canvas" width="1600" height="900"></canvas>
+    <div class="global-imax-scrim"></div>
+  </div>
+
   <!-- ==================== GÓRNY PASEK NAWIGACJI (NAVBAR) ==================== -->
   <header class="site-header" id="top">
     <div class="container nav-container">
@@ -213,6 +219,10 @@
             </span>
           </h1>
 
+          <p class="start-first-claim" data-i18n="start.firstClaim">
+            PIERWSZY NIEZALEŻNY TEDx W ELBLĄGU
+          </p>
+
           <p class="start-tagline" data-i18n="start.tagline">Idee warte rozpowszechniania</p>
 
           <div class="start-meta">
@@ -257,18 +267,19 @@
           </div>
         </div>
 
-        <!-- Grafika Bramy Targowej + duży czerwony znak LED "X" wystający zza bramy -->
+        <!-- Grafika Bramy Targowej + duży czerwony znak LED "X" wystający zza bramy (zaszyta w kodzie — zero zewnętrznych plików) -->
         <div class="start-artwork">
           <div class="gate-x-stage">
             <div class="backdrop-x-aura" aria-hidden="true"></div>
 
-            <!-- Duży czerwony neonowy / LED-owy znak "X" umieszczony na warstwie za bramą -->
             <svg
-              class="backdrop-led-x"
+              class="gate-composite-svg"
               viewBox="0 0 600 500"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
+              role="img"
+              aria-label="Stylizowana grafika Bramy Targowej z czerwonym neonowym znakiem X"
+              data-i18n-aria="start.gateAlt"
             >
               <defs>
                 <filter id="giantLedGlow" x="-30%" y="-30%" width="160%" height="160%">
@@ -282,10 +293,17 @@
                     <feMergeNode in="SourceGraphic" />
                   </feMerge>
                 </filter>
+
+                <!-- Wektorowa maska sylwetki Bramy Targowej (współrzędne względem obrazu 600x428 osadzonego na y=36) -->
+                <clipPath id="gateSilhouetteClip">
+                  <polygon
+                    points="300,69 397,211 432,234 416,252 416,262 451,296 451,445 148,445 148,296 183,262 183,252 167,234 203,211"
+                  />
+                </clipPath>
               </defs>
 
-              <g filter="url(#giantLedGlow)">
-                <!-- Zewnętrzny obrys tuby LED "X" -->
+              <!-- Warstwa tylna (pod bramą): duży czerwony znak LED "X" wystający zza murów i dachu -->
+              <g class="svg-backdrop-x" filter="url(#giantLedGlow)">
                 <path
                   d="M36 18 H142 L300 222 L458 18 H564 L366 250 L572 482 H466 L300 278 L134 482 H28 L234 250 Z"
                   fill="rgba(230, 43, 30, 0.14)"
@@ -293,7 +311,6 @@
                   stroke-width="6"
                   stroke-linejoin="round"
                 />
-                <!-- Wewnętrzny gorący rdzeń neonu LED -->
                 <path
                   d="M36 18 H142 L300 222 L458 18 H564 L366 250 L572 482 H466 L300 278 L134 482 H28 L234 250 Z"
                   stroke="#ff9b93"
@@ -301,15 +318,24 @@
                   stroke-linejoin="round"
                 />
               </g>
-            </svg>
 
-            <!-- Pierwszy plan: wycięta sylwetka Bramy Targowej zasłaniająca środek dużego "X" -->
-            <img
-              src="assets/brama-led.png"
-              alt="Stylizowana grafika Bramy Targowej z czerwonym neonowym znakiem X"
-              class="hero-gate-img"
-              data-i18n-alt="start.gateAlt"
-            />
+              <!-- Warstwa przednia: sylwetka Bramy Targowej zasłaniająca środek dużego "X" -->
+              <g class="svg-foreground-gate">
+                <polygon
+                  points="300,69 397,211 432,234 416,252 416,262 451,296 451,445 148,445 148,296 183,262 183,252 167,234 203,211"
+                  fill="#000000"
+                />
+                <image
+                  id="hero-gate-svg-img"
+                  x="0"
+                  y="36"
+                  width="600"
+                  height="428"
+                  clip-path="url(#gateSilhouetteClip)"
+                  preserveAspectRatio="xMidYMid slice"
+                />
+              </g>
+            </svg>
           </div>
         </div>
       </div>
