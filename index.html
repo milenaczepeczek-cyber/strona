@@ -283,16 +283,21 @@
             >
               <defs>
                 <filter id="giantLedGlow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="5" result="glow1" />
-                  <feGaussianBlur stdDeviation="16" result="glow2" />
-                  <feGaussianBlur stdDeviation="30" result="glow3" />
+                  <feGaussianBlur stdDeviation="4" result="glow1" />
+                  <feGaussianBlur stdDeviation="12" result="glow2" />
                   <feMerge>
-                    <feMergeNode in="glow3" />
                     <feMergeNode in="glow2" />
                     <feMergeNode in="glow1" />
                     <feMergeNode in="SourceGraphic" />
                   </feMerge>
                 </filter>
+
+                <!-- Delikatny gradient miękko wygaszający końcówki ramion "X" -->
+                <radialGradient id="xArmFade" cx="300" cy="255" r="275" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#E62B1E" stop-opacity="0.9" />
+                  <stop offset="66%" stop-color="#E62B1E" stop-opacity="0.62" />
+                  <stop offset="100%" stop-color="#E62B1E" stop-opacity="0.1" />
+                </radialGradient>
 
                 <!-- Wektorowa maska sylwetki Bramy Targowej (współrzędne względem obrazu 600x428 osadzonego na y=36) -->
                 <clipPath id="gateSilhouetteClip">
@@ -302,19 +307,19 @@
                 </clipPath>
               </defs>
 
-              <!-- Warstwa tylna (pod bramą): duży czerwony znak LED "X" wystający zza murów i dachu -->
+              <!-- Warstwa tylna (pod bramą): bardzo lekki, subtelny obrys LED "X" wyłaniający się zza murów -->
               <g class="svg-backdrop-x" filter="url(#giantLedGlow)">
                 <path
-                  d="M36 18 H142 L300 222 L458 18 H564 L366 250 L572 482 H466 L300 278 L134 482 H28 L234 250 Z"
-                  fill="rgba(230, 43, 30, 0.14)"
-                  stroke="#E62B1E"
-                  stroke-width="6"
+                  d="M66 42 H152 L300 226 L448 42 H534 L356 252 L540 462 H454 L300 276 L146 462 H60 L244 252 Z"
+                  fill="rgba(230, 43, 30, 0.04)"
+                  stroke="url(#xArmFade)"
+                  stroke-width="3.5"
                   stroke-linejoin="round"
                 />
                 <path
-                  d="M36 18 H142 L300 222 L458 18 H564 L366 250 L572 482 H466 L300 278 L134 482 H28 L234 250 Z"
-                  stroke="#ff9b93"
-                  stroke-width="2"
+                  d="M66 42 H152 L300 226 L448 42 H534 L356 252 L540 462 H454 L300 276 L146 462 H60 L244 252 Z"
+                  stroke="rgba(255, 165, 158, 0.42)"
+                  stroke-width="1.1"
                   stroke-linejoin="round"
                 />
               </g>

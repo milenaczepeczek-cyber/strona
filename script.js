@@ -392,26 +392,17 @@
     }
   }
 
-  function switchView(targetView, updateHash = true) {
+  let viewSwitchTimer = null;
+
+  function switchView(targetView, updateHash = true, immediate = false) {
     const viewName = VALID_VIEWS.includes(targetView) ? targetView : 'start';
+    if (!immediate && viewName === currentView) {
+      closeMobileMenu();
+      return;
+    }
     currentView = viewName;
 
-    // Ukryj pozostałe sekcje i pokaż wyłącznie wybrany widok z płynną animacją
-    document.querySelectorAll('.tab-view').forEach((section) => {
-      const isMatch = section.getAttribute('data-view') === viewName;
-      if (isMatch) {
-        section.hidden = false;
-        section.classList.remove('is-active');
-        // Wymuszenie reflow dla płynnego odtworzenia animacji wejścia
-        void section.offsetWidth;
-        section.classList.add('is-active');
-      } else {
-        section.hidden = true;
-        section.classList.remove('is-active');
-      }
-    });
-
-    // Podświetlenie aktywnej zakładki czerwoną linią LED
+    // Podświetlenie aktywnej zakładki czerwoną linią LED od razu po kliknięciu
     document.querySelectorAll('.nav-tab').forEach((tab) => {
       const isActive = tab.getAttribute('data-tab-target') === viewName;
       tab.classList.toggle('is-active', isActive);
@@ -432,7 +423,39 @@
     }
 
     closeMobileMenu();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const activateTargetSection = () => {
+      document.querySelectorAll('.tab-view').forEach((section) => {
+        const isMatch = section.getAttribute('data-view') === viewName;
+        section.classList.remove('is-leaving');
+        if (isMatch) {
+          section.hidden = false;
+          section.classList.remove('is-active');
+          void section.offsetWidth;
+          section.classList.add('is-active');
+        } else {
+          section.hidden = true;
+          section.classList.remove('is-active');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    if (viewSwitchTimer) {
+      window.clearTimeout(viewSwitchTimer);
+      viewSwitchTimer = null;
+    }
+
+    if (immediate) {
+      activateTargetSection();
+      return;
+    }
+
+    // Miękkie wygaszenie bieżącego widoku przed płynnym wejściem nowego
+    document.querySelectorAll('.tab-view.is-active').forEach((sec) => {
+      sec.classList.add('is-leaving');
+    });
+    viewSwitchTimer = window.setTimeout(activateTargetSection, 175);
   }
 
   function initRouter() {
@@ -468,7 +491,7 @@
 
     // Odczyt początkowej zakładki z adresu URL (domyślnie 'start')
     const initialHash = window.location.hash.replace('#', '').trim();
-    switchView(VALID_VIEWS.includes(initialHash) ? initialHash : 'start', false);
+    switchView(VALID_VIEWS.includes(initialHash) ? initialHash : 'start', false, true);
   }
 
   /* ------------------------------------------------------------------------
@@ -586,61 +609,45 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. PEŁNOEKRANOWE KINOWE TŁO IMAX LED NA STRONIE GŁÓWNEJ (60FPS CANVAS)
+     7. CZYSTE CZARNE TŁO Z DELIKATNIE PŁYWAJĄCYMI KROPKAMI LED (100VW x 100VH)
      ------------------------------------------------------------------------ */
-  function initImaxBackground(gateDataUri) {
+  function initImaxBackground() {
     const canvas = document.getElementById('imax-bg-canvas');
-    if (!canvas || !gateDataUri) return;
+    if (!canvas) return;
 
     const ctx = canvas.getContext('2d');
-    const W = canvas.width;  // 1600
-    const H = canvas.height; // 900
-    const DURATION = 16000;  // 16-sekundowa płynna pętla przenikania ujęć w tle
+    let W = window.innerWidth || 1600;
+    let H = window.innerHeight || 900;
 
-    // Przygotowanie wyciętej sylwetki bramy AI na buforze offscreen
-    const gateBuffer = document.createElement('canvas');
-    gateBuffer.width = 600;
-    gateBuffer.height = 428;
-    let gateReady = false;
+    function syncViewportSize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      W = Math.max(320, window.innerWidth);
+      H = Math.max(320, window.innerHeight);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    syncViewportSize();
+    window.addEventListener('resize', syncViewportSize, { passive: true });
 
-    const rawImg = new Image();
-    rawImg.onload = () => {
-      const gCtx = gateBuffer.getContext('2d');
-      const poly = [
-        [300, 33], [397, 175], [432, 198], [416, 216], [416, 226],
-        [451, 260], [451, 409], [148, 409], [148, 260], [183, 226],
-        [183, 216], [167, 198], [203, 175]
-      ];
-      gCtx.save();
-      gCtx.beginPath();
-      poly.forEach(([px, py], i) => (i === 0 ? gCtx.moveTo(px, py) : gCtx.lineTo(px, py)));
-      gCtx.closePath();
-      gCtx.clip();
-      gCtx.drawImage(rawImg, 0, 0, 600, 428);
-      gCtx.restore();
-      gateReady = true;
-    };
-    rawImg.src = gateDataUri;
-
-    // 96 pływających czerwonych kropek LED w 3 warstwach głębi (mikro-iskry, jasne diody LED i miękki bokeh IMAX)
-    const embers = Array.from({ length: 96 }, (_, i) => {
-      const layer = i % 8 === 0 ? 2 : i % 3 === 0 ? 1 : 0; // 2: bokeh, 1: jasna kropka LED, 0: daleka iskra
+    // 110 subtelnych, swobodnie pływających kropek LED na czystym czarnym tle (#000000)
+    const embers = Array.from({ length: 110 }, (_, i) => {
+      const layer = i % 8 === 0 ? 2 : i % 3 === 0 ? 1 : 0;
       return {
-        x: (i * 173.7) % W,
-        y: (i * 97.3) % H,
+        nx: (i * 0.6180339887) % 1,
+        ny: (i * 0.3819660112 + (i % 7) * 0.13) % 1,
         layer,
-        r: layer === 2 ? 5.5 + (i % 4) * 2.2 : layer === 1 ? 1.8 + (i % 3) * 0.75 : 0.9 + (i % 3) * 0.4,
-        vx: (layer === 2 ? 0.12 : 0.16 + (i % 5) * 0.06) * (i % 2 === 0 ? 1 : -0.7),
-        vy: -(0.16 + layer * 0.08 + (i % 4) * 0.09),
-        swayAmp: 0.25 + (i % 4) * 0.18,
-        swayFreq: 0.0008 + (i % 5) * 0.00035,
-        pulseFreq: 0.0015 + (i % 6) * 0.0006,
+        r: layer === 2 ? 5.2 + (i % 4) * 2.0 : layer === 1 ? 1.6 + (i % 3) * 0.65 : 0.85 + (i % 3) * 0.35,
+        vx: (layer === 2 ? 0.00004 : 0.000055 + (i % 5) * 0.000025) * (i % 2 === 0 ? 1 : -0.85),
+        vy: -(0.000075 + layer * 0.00004 + (i % 4) * 0.000045),
+        swayAmp: 0.00012 + (i % 4) * 0.00007,
+        swayFreq: 0.0005 + (i % 5) * 0.00022,
+        pulseFreq: 0.001 + (i % 6) * 0.0004,
         phase: i * 1.37,
-        baseAlpha: layer === 2 ? 0.22 : layer === 1 ? 0.68 : 0.36
+        baseAlpha: layer === 2 ? 0.16 : layer === 1 ? 0.62 : 0.32
       };
     });
 
-    // Delikatna paralaksa kursora dla efektu głębi przestrzennej IMAX
     let targetMouseX = 0;
     let targetMouseY = 0;
     let smoothMouseX = 0;
@@ -649,194 +656,55 @@
     window.addEventListener(
       'pointermove',
       (e) => {
-        targetMouseX = (e.clientX / window.innerWidth - 0.5) * 28;
-        targetMouseY = (e.clientY / window.innerHeight - 0.5) * 18;
+        targetMouseX = (e.clientX / Math.max(1, W) - 0.5) * 20;
+        targetMouseY = (e.clientY / Math.max(1, H) - 0.5) * 14;
       },
       { passive: true }
     );
 
-    const clamp01 = (v) => Math.max(0, Math.min(1, v));
-    const smoothstep = (e0, e1, x) => {
-      const t = clamp01((x - e0) / (e1 - e0));
-      return t * t * (3 - 2 * t);
-    };
-
-    // Anamorficzna czerwona flara soczewkowa IMAX przemykająca przez tło
-    function drawAnamorphicFlare(cx, cy, halfWidth, intensity) {
-      if (intensity <= 0.01) return;
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-
-      const beam = ctx.createLinearGradient(cx - halfWidth, cy, cx + halfWidth, cy);
-      beam.addColorStop(0, 'rgba(230, 43, 30, 0)');
-      beam.addColorStop(0.3, `rgba(230, 43, 30, ${(0.42 * intensity).toFixed(3)})`);
-      beam.addColorStop(0.5, `rgba(255, 215, 210, ${(0.85 * intensity).toFixed(3)})`);
-      beam.addColorStop(0.7, `rgba(230, 43, 30, ${(0.42 * intensity).toFixed(3)})`);
-      beam.addColorStop(1, 'rgba(230, 43, 30, 0)');
-
-      ctx.fillStyle = beam;
-      ctx.fillRect(cx - halfWidth, cy - 2.5, halfWidth * 2, 5);
-
-      const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, halfWidth * 0.48);
-      glow.addColorStop(0, `rgba(230, 43, 30, ${(0.34 * intensity).toFixed(3)})`);
-      glow.addColorStop(0.5, `rgba(180, 18, 12, ${(0.12 * intensity).toFixed(3)})`);
-      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, W, H);
-
-      ctx.restore();
-    }
-
-    // Rysowanie przenikającego kadru kamery z grafiką AI Bramy Targowej w tle
-    function drawAtmosphericGateShot(alpha, screenX, screenY, zoom, focusX, focusY) {
-      if (alpha <= 0.005 || !gateReady) return;
-      ctx.save();
-      ctx.globalAlpha = alpha;
-
-      const aura = ctx.createRadialGradient(screenX, screenY, 20, screenX, screenY, H * 0.68);
-      aura.addColorStop(0, 'rgba(230, 43, 30, 0.3)');
-      aura.addColorStop(0.55, 'rgba(130, 10, 6, 0.1)');
-      aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = aura;
-      ctx.fillRect(0, 0, W, H);
-
-      ctx.translate(screenX, screenY);
-      ctx.scale(zoom, zoom);
-      ctx.translate(-focusX, -focusY);
-      ctx.drawImage(gateBuffer, 0, 0);
-      ctx.restore();
-    }
-
-    // Wielki świetlny znak X przemykający w głębi tła
-    function drawBackgroundNeonX(cx, cy, scale, alpha) {
-      if (alpha <= 0.005) return;
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(scale, scale);
-      ctx.globalAlpha = alpha;
-
-      const xPath = new Path2D(
-        'M-260 -230 H-150 L0 -22 L150 -230 H260 L68 0 L268 230 H158 L0 22 L-158 230 H-268 L-68 0 Z'
-      );
-
-      ctx.shadowColor = '#E62B1E';
-      ctx.shadowBlur = 48;
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = '#E62B1E';
-      ctx.stroke(xPath);
-
-      ctx.shadowBlur = 14;
-      ctx.lineWidth = 1.8;
-      ctx.strokeStyle = '#ff9e96';
-      ctx.stroke(xPath);
-      ctx.restore();
-    }
-
-    let elapsed = 0;
-    let lastTs = performance.now();
-    let gatePresence = 1.0;
-
     function renderBg(now) {
-      const dt = Math.min(80, now - lastTs);
-      lastTs = now;
+      smoothMouseX += (targetMouseX - smoothMouseX) * 0.035;
+      smoothMouseY += (targetMouseY - smoothMouseY) * 0.035;
 
-      elapsed = (elapsed + dt) % DURATION;
-      smoothMouseX += (targetMouseX - smoothMouseX) * 0.05;
-      smoothMouseY += (targetMouseY - smoothMouseY) * 0.05;
-
-      // Na zakładkach tekstowych sylwetka bramy w tle łagodnie przygasa, a flary IMAX i pływające kropki LED działają wszędzie w pełni
-      const targetPresence = currentView === 'start' ? 1.0 : 0.35;
-      gatePresence += (targetPresence - gatePresence) * 0.04;
-
-      const t = elapsed / 1000; // 0..16s
-
+      // Czysta głęboka czerń bez czerwonej łuny w tle
       ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, W, H);
 
-      // Ujęcie 1 (0.0 - 6.2s) + końcówka pętli (14.4 - 16.0s): Powolny kinowy najazd makro na stalowe żebra i szczyt bramy
-      const a1 = (1 - smoothstep(4.6, 6.2, t)) + smoothstep(14.4, 16.0, t);
-      if (a1 > 0) {
-        const prog1 = t < 8 ? t / 6.2 : (t - 14.4) / 7.8;
-        drawAtmosphericGateShot(
-          clamp01(a1) * 0.62 * gatePresence,
-          W * 0.44 - smoothMouseX * 0.5,
-          H * 0.5 - smoothMouseY * 0.5,
-          3.05 - prog1 * 0.38,
-          300,
-          135 + prog1 * 80
-        );
-        drawAnamorphicFlare(W * (0.25 + prog1 * 0.35), H * 0.32, W * 0.44, clamp01(a1) * 0.52);
-      }
-
-      // Ujęcie 2 (4.6 - 11.2s): Płynne przenikanie do zbliżenia na czerwony neon "X" i przejazd flary IMAX przez ekran
-      const a2 = smoothstep(4.6, 6.2, t) * (1 - smoothstep(9.6, 11.2, t));
-      if (a2 > 0) {
-        const prog2 = clamp01((t - 4.6) / 6.6);
-        drawAtmosphericGateShot(
-          a2 * 0.66 * gatePresence,
-          W * (0.38 + prog2 * 0.14) - smoothMouseX * 0.5,
-          H * 0.52 - smoothMouseY * 0.5,
-          2.55 - prog2 * 0.42,
-          300,
-          245
-        );
-        drawAnamorphicFlare(W * (0.18 + prog2 * 0.64), H * 0.52, W * 0.54, a2 * 0.8);
-      }
-
-      // Ujęcie 3 (9.6 - 16.0s): Panoramiczny odjazd z rozbłyskiem monumentalnego czerwonego LED "X" w głębi sceny
-      const a3 = smoothstep(9.6, 11.2, t) * (1 - smoothstep(14.4, 16.0, t));
-      if (a3 > 0) {
-        const prog3 = clamp01((t - 9.6) / 6.4);
-        drawBackgroundNeonX(W * 0.46, H * 0.5, 1.35 + prog3 * 0.22, a3 * 0.52 * gatePresence);
-        drawAtmosphericGateShot(
-          a3 * 0.58 * gatePresence,
-          W * 0.46 - smoothMouseX * 0.5,
-          H * 0.54 - smoothMouseY * 0.5,
-          1.75 + prog3 * 0.2,
-          300,
-          230
-        );
-        drawAnamorphicFlare(W * 0.48, H * (0.68 - prog3 * 0.22), W * 0.55, a3 * 0.65);
-      }
-
-      // Pływające czerwone kropki LED i miękkie kule bokeh IMAX na całej stronie
+      // Lekkie, swobodnie pływające czerwone kropki LED i delikatny bokeh
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       embers.forEach((p) => {
         const sway = Math.sin(now * p.swayFreq + p.phase) * p.swayAmp;
-        p.x = (p.x + p.vx + sway + W) % W;
-        p.y = (p.y + p.vy + H) % H;
+        p.nx = (p.nx + p.vx + sway + 1) % 1;
+        p.ny = (p.ny + p.vy + 1) % 1;
 
-        const px = (p.x + smoothMouseX * (0.4 + p.layer * 0.45) + W) % W;
-        const py = (p.y + smoothMouseY * (0.4 + p.layer * 0.45) + H) % H;
-        const pulse = 0.68 + 0.32 * Math.sin(now * p.pulseFreq + p.phase);
+        const px = (p.nx * W + smoothMouseX * (0.35 + p.layer * 0.4) + W) % W;
+        const py = (p.ny * H + smoothMouseY * (0.35 + p.layer * 0.4) + H) % H;
+        const pulse = 0.65 + 0.35 * Math.sin(now * p.pulseFreq + p.phase);
         const alpha = p.baseAlpha * pulse;
 
         if (p.layer === 2) {
-          // Miękka kinowa kula bokeh LED
-          const bokeh = ctx.createRadialGradient(px, py, 0, px, py, p.r * 2.4);
-          bokeh.addColorStop(0, `rgba(255, 95, 80, ${alpha.toFixed(3)})`);
-          bokeh.addColorStop(0.45, `rgba(230, 43, 30, ${(alpha * 0.45).toFixed(3)})`);
+          const bokeh = ctx.createRadialGradient(px, py, 0, px, py, p.r * 2.2);
+          bokeh.addColorStop(0, `rgba(235, 75, 62, ${alpha.toFixed(3)})`);
+          bokeh.addColorStop(0.5, `rgba(230, 43, 30, ${(alpha * 0.38).toFixed(3)})`);
           bokeh.addColorStop(1, 'rgba(230, 43, 30, 0)');
           ctx.fillStyle = bokeh;
           ctx.beginPath();
-          ctx.arc(px, py, p.r * 2.4, 0, Math.PI * 2);
+          ctx.arc(px, py, p.r * 2.2, 0, Math.PI * 2);
           ctx.fill();
         } else if (p.layer === 1) {
-          // Wyrazista świecąca kropka LED z poświatą i jasnym rdzeniem
-          const halo = ctx.createRadialGradient(px, py, 0, px, py, p.r * 3.2);
-          halo.addColorStop(0, `rgba(255, 195, 188, ${alpha.toFixed(3)})`);
-          halo.addColorStop(0.35, `rgba(230, 43, 30, ${(alpha * 0.75).toFixed(3)})`);
+          const halo = ctx.createRadialGradient(px, py, 0, px, py, p.r * 3.0);
+          halo.addColorStop(0, `rgba(255, 190, 182, ${alpha.toFixed(3)})`);
+          halo.addColorStop(0.35, `rgba(230, 43, 30, ${(alpha * 0.72).toFixed(3)})`);
           halo.addColorStop(1, 'rgba(230, 43, 30, 0)');
           ctx.fillStyle = halo;
           ctx.beginPath();
-          ctx.arc(px, py, p.r * 3.2, 0, Math.PI * 2);
+          ctx.arc(px, py, p.r * 3.0, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          // Drobna iskra w głębi planu
           ctx.beginPath();
           ctx.arc(px, py, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(240, 62, 48, ${alpha.toFixed(3)})`;
+          ctx.fillStyle = `rgba(235, 60, 46, ${alpha.toFixed(3)})`;
           ctx.fill();
         }
       });
